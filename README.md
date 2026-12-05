@@ -11,6 +11,7 @@ Everything runs in the browser as static files: no build step, no server code.
 | Path | What it is |
 |---|---|
 | `index.html` | Landing page linking the dashboard and the walkthrough |
+| `visual_board.html` | The whole dashboard as one self-contained page, with the data built in. Download it and double-click: no server needed |
 | `dashboard/` | The dashboard: `index.html`, plus the pre-aggregated `data.json` and `desc.json` it loads |
 | `walkthrough/` | "Project status": a 62-step animated tour of every control |
 | `data/` | The source `goodreads_works.csv` and `goodreads_data_dictionary.csv` |
@@ -36,7 +37,9 @@ Every book also gets its own detail page. Extras: Ctrl K search, presentation mo
 
 ## Run it locally
 
-The dashboard loads its JSON with `fetch`, so serve the folder rather than opening the file directly:
+The quickest way: download `visual_board.html` and open it in your browser. It carries its own data.
+
+The `dashboard/` version loads its JSON with `fetch`, so serve the folder rather than opening the file directly:
 
 ```bash
 git clone https://github.com/tush16ar555/goodreeds.git
@@ -53,6 +56,8 @@ To publish it, turn on **GitHub Pages** for your fork (Settings, Pages, deploy f
 pip install pandas numpy
 python3 scripts/prep.py data/goodreads_works.csv dashboard
 ```
+
+`visual_board.html` is the same page with both JSON files embedded; regenerate it after rebuilding the data.
 
 This merges genre tags into ten groups, maps similar-book links to works inside the file, computes the description vocabulary by rating band, and writes `data.json` and `desc.json`.
 

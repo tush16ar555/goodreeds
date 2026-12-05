@@ -644,7 +644,7 @@ function stopPresentIfManual(push){if(push&&presentT)togglePresent()}
 
 /* Export */
 function toCSV(rows){if(!rows.length)return'';const k=Object.keys(rows[0]);const q=v=>v==null?'':/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':String(v);return[k.join(',')].concat(rows.map(r=>k.map(x=>q(r[x])).join(','))).join('\n')}
-async function deliver(name,data,btn){if(downloads){try{await downloads.save({filename:name,data});flash(btn,'Saved');return}catch(e){if(e&&e.code==='declined')return flash(btn,'Cancelled')}}
+async function deliver(name,data,btn){if(!downloads&&!window.claude){try{const u=URL.createObjectURL(typeof data==='string'?new Blob([data],{type:'text/csv'}):data);const l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);flash(btn,'Saved');return}catch(e){}}if(downloads){try{await downloads.save({filename:name,data});flash(btn,'Saved');return}catch(e){if(e&&e.code==='declined')return flash(btn,'Cancelled')}}
  if(typeof data==='string'){try{await navigator.clipboard.writeText(data);flash(btn,'Copied')}catch(e){flash(btn,'Unavailable')}}else flash(btn,'Unavailable here')}
 function exportCSV(id){const c=CARDS[id];const btn=document.querySelector(`[data-act=csv][data-v="${id}"]`);if(!c||!c.rows)return flash(btn,'No data');deliver(`goodreads-${id}.csv`,toCSV(c.rows()),btn)}
 async function exportPNG(id){const btn=document.querySelector(`[data-act=png][data-v="${id}"]`);const el=$('#f-'+id);if(!el)return;const bg=resolved('--bg');let canvas;
