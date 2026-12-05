@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project status</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE work: a product tour that teaches every control of a finished dashboard, status first
+   IDEA the dashboard itself, shrunk onto a desk: a marigold spotlight and a pointer walk you through it
+   PICTURE a faithful miniature of the dashboard; the cursor travels to each control, clicks, and the screen reacts
+   COLOUR white, ink, indigo #23246b band, marigold #ffb400 spotlight, the dashboard's genre hues
+   TYPE Fraunces 600 for titles and figures, Inter for the miniature and the explanations
+   LAYOUT status band; screen beside the step card on a laptop, stacked on a phone; chapter index below */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111218);--panel:light-dark(#f5f5f8,#191a22);--line:light-dark(#e2e2ea,#2d2e3a);--ink:light-dark(#15161c,#ececf2);--mut:light-dark(#5b5d6c,#a4a6b6);--band:light-dark(#23246b,#17184a);--acc:#ffb400;--sel:light-dark(#23246b,#a9abff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+.wrap{max-width:1280px;margin:0 auto;padding-inline:max(16px,3vw)}
+.band{background:var(--band);color:#fff;padding-block:20px 18px}
+.band h1{font-size:clamp(28px,3.6vw,42px)}
+.band p{margin:8px 0 0;color:#d4d5f6;max-width:75ch}
+.st{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px;margin-top:16px}
+.st div{border-top:2px solid #ffffff40;padding-top:8px}
+.st b{display:block;font:600 clamp(20px,2.4vw,26px)/1.1 Fraunces,Georgia,serif;white-space:nowrap}
+.st span{font-size:13px;color:#d4d5f6}
+.st .ok b::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#3ccf5a;margin-right:8px;vertical-align:middle}
+.tour{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:26px;align-items:start;padding-block:22px 10px}
+.box{position:relative;width:100%;border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 2px 0 var(--line)}
+.card{position:sticky;top:12px}
+.card .n{color:var(--mut);font-size:14px}
+.card h2{font-size:clamp(24px,2.6vw,32px);margin:6px 0 12px}
+.card p{margin:0 0 12px;max-width:62ch}
+.card .how{background:var(--panel);border-radius:10px;padding:10px 12px;font-size:15px;margin-bottom:12px}
+.card .how b{color:var(--sel)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;min-height:44px;padding:6px 16px;font:inherit;font-size:15px;cursor:pointer}
+.btn:hover{border-color:var(--sel)}
+.btn.pri{background:var(--band);border-color:var(--band);color:#fff}
+.btn:focus-visible,.ch:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select.btn{padding-right:8px}
+.bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;background:var(--acc)}
+.idx{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;padding-block:8px 36px}
+.ch{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 12px;text-align:left;font:inherit;font-size:14px;cursor:pointer;min-height:44px}
+.ch small{display:block;color:var(--mut);font-size:12px}
+.ch[aria-current=true]{border-color:var(--band);box-shadow:inset 4px 0 0 var(--acc)}
+@media(max-width:900px){.tour{grid-template-columns:1fr}.card{position:static}}
+
+/* the miniature dashboard: fixed 1000x640 canvas, scaled to fit */
+.scr{position:absolute;left:0;top:0;width:1000px;height:640px;transform-origin:0 0;background:#fff;color:#15161c;font:13px/1.4 Inter,sans-serif;overflow:hidden;--p:#f5f5f8;--l:#e2e2ea;--m:#5b5d6c;--k:#15161c;--b:#23246b;--w:#fff;--g0:#8a8a96;--g1:#ee7fac;--g2:#257de0;--g3:#ec4647;--g4:#f2a600;--g5:#008a17;--g6:#00b894;--g7:#6a4ce2;--g8:#f47230;--g9:#9a6b4f}
+.scr.dk{background:#111218;color:#ececf2;--p:#191a22;--l:#2d2e3a;--m:#a4a6b6;--k:#ececf2;--b:#17184a;--w:#111218;--g2:#338ced;--g1:#e24d8b}
+.scr *{transition:background .3s,color .3s}
+.hd{background:var(--b);color:#fff;height:62px;display:flex;align-items:center;padding:0 18px;gap:10px}
+.hd .ttl{font:600 21px/1.1 Fraunces,Georgia,serif;margin-right:auto}
+.hd .ttl small{display:block;font:500 11px Inter;color:#c9cbf4;margin-top:3px}
+.tb{display:inline-block;background:#2f318a;border:1px solid #4b4ea8;border-radius:6px;padding:5px 10px;font-size:12px;color:#fff;white-space:nowrap}
+.tb kbd{font:600 10px Inter;background:#ffffff22;border-radius:3px;padding:0 4px;margin-left:4px}
+.tabs{background:var(--b);display:flex;gap:2px;padding:0 12px;height:32px;align-items:flex-end}
+.tab{color:#d4d5f6;font-size:12px;padding:5px 8px 7px;border-bottom:3px solid transparent;white-space:nowrap}
+.tab.on{color:#fff;font-weight:600;border-bottom-color:#ffb400}
+.fs{background:var(--p);border-bottom:1px solid var(--l);padding:7px 18px;display:grid;gap:6px;height:78px}
+.fr{display:flex;gap:12px;align-items:center;white-space:nowrap}
+.ff{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--m)}
+.in{display:inline-block;border:1px solid var(--l);background:var(--w);border-radius:5px;padding:2px 7px;color:var(--k);font-size:12px;min-width:44px}
+.in.wide{min-width:120px}
+.in.hot{border-color:#ffb400;box-shadow:0 0 0 2px #ffb40055}
+.gb{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--l);background:var(--w);border-radius:99px;padding:1px 8px;font-size:11px;color:var(--k)}
+.gb i{width:7px;height:7px;border-radius:50%}
+.gb.on{border-color:var(--b);box-shadow:inset 0 0 0 1px var(--b);font-weight:600}
+.scr.dk .gb.on{border-color:#a9abff;box-shadow:inset 0 0 0 1px #a9abff}
+.rb{border:1px solid var(--l);background:var(--w);border-radius:6px;padding:2px 9px;font-size:11px;color:var(--k)}
+.cr{display:flex;align-items:center;gap:6px;padding:6px 18px;font-size:12px;color:var(--m);height:30px}
+.cr b{color:var(--k)}
+.cr .cnt{margin-left:auto}
+.fc{display:inline-flex;align-items:center;gap:3px;background:#ffb40038;border:1px solid #ffb40099;border-radius:5px;padding:0 6px;font-size:11px;color:var(--k)}
+.ct{position:absolute;left:18px;right:18px;top:204px;bottom:10px}
+.h{font:600 19px/1.1 Fraunces,Georgia,serif;margin:0 0 8px;color:var(--k)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.c{border:1px solid var(--l);border-radius:9px;padding:8px 10px;background:var(--w);position:relative}
+.c .ht{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:4px}
+.c .ht b{font:600 13px Fraunces,Georgia,serif;color:var(--k)}
+.c .ht small{display:block;font-size:10px;color:var(--m);font-weight:400;font-family:Inter}
+.xb{display:flex;gap:3px}
+.xb span{border:1px solid var(--l);border-radius:4px;padding:0 5px;font-size:10px;color:var(--k);background:var(--w)}
+.seg{display:inline-flex;border:1px solid var(--l);border-radius:5px;overflow:hidden}
+.seg span{padding:1px 7px;font-size:10px;color:var(--k);background:var(--w)}
+.seg span.on{background:var(--b);color:#fff}
+.kp{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.kp div{background:var(--p);border:1px solid var(--l);border-radius:8px;padding:5px 8px}
+.kp small{font-size:10px;color:var(--m)}
+.kp b{display:block;font:600 19px/1.1 Fraunces,Georgia,serif;color:var(--k)}
+.story{background:var(--b);color:#fff;border-radius:9px;padding:8px 12px;font-size:11px}
+.story b{font:600 14px Fraunces,Georgia,serif;display:block;margin-bottom:3px}
+.story em{color:#ffb400;font-style:normal;font-weight:600}
+.bks{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.bk{display:grid;grid-template-columns:22px 1fr;gap:5px;border:1px solid var(--l);border-radius:6px;padding:4px;font-size:10px;line-height:1.2;color:var(--k)}
+.bk i{height:32px;border-radius:2px}
+.bk span small{color:var(--m)}
+.rw{display:grid;grid-template-columns:64px 1fr 40px;gap:6px;align-items:center;font-size:10px;margin:3px 0;color:var(--k)}
+.tr{height:9px;background:var(--p);border-radius:3px;display:flex;overflow:hidden}
+.tr i{height:100%}
+.tbl{width:100%;border-collapse:collapse;font-size:10px;color:var(--k)}
+.tbl td,.tbl th{border-bottom:1px solid var(--l);padding:3px 4px;text-align:left}
+.tbl th{color:var(--m);font-weight:600}
+.tbl .n{text-align:right}
+.up{color:#008a17}.dn{color:#dc3c3d}
+.sl{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--k)}
+.sl .rail{flex:1;height:5px;background:var(--l);border-radius:3px;position:relative}
+.sl .knob{position:absolute;top:-5px;width:15px;height:15px;border-radius:50%;background:var(--b);left:60%;transition:left .8s ease}
+.cl{display:flex;flex-wrap:wrap;gap:2px 9px;align-items:baseline;font-family:Fraunces,Georgia,serif;line-height:1.1}
+svg.ch2{display:block;width:100%}
+.ov{position:absolute;inset:0;background:#0007;display:none;align-items:flex-start;justify-content:center;padding-top:80px;z-index:5}
+.ov.on{display:flex}
+.pal{width:520px;background:var(--w);border-radius:12px;overflow:hidden;color:var(--k)}
+.pal .q{padding:12px 14px;border-bottom:1px solid var(--l);font-size:16px}
+.pal .it{display:flex;justify-content:space-between;padding:7px 14px;font-size:13px}
+.pal .it small{color:var(--m)}
+.pal .it.on{background:var(--p);box-shadow:inset 3px 0 0 #ffb400}
+.pbar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:var(--b);color:#fff;border-radius:99px;padding:6px 8px 6px 16px;font-size:12px;display:none;gap:10px;align-items:center;z-index:4}
+.pbar.on{display:flex}
+.tray{position:absolute;right:12px;bottom:12px;background:var(--w);border:1px solid var(--l);border-radius:10px;padding:7px 9px;font-size:11px;display:none;gap:6px;align-items:center;z-index:4;color:var(--k);box-shadow:0 3px 12px #0002}
+.tray.on{display:flex}
+.tip{position:absolute;background:#15161c;color:#fff;border-radius:7px;padding:6px 8px;font-size:11px;line-height:1.35;display:none;z-index:6;max-width:220px}
+.tip.on{display:block}
+.dlg{background:var(--w);color:var(--k);border-radius:12px;padding:16px 18px;width:360px;font-size:13px;margin-top:60px}
+.dlg b{font:600 16px Fraunces,Georgia,serif;display:block;margin-bottom:6px}
+.dd{position:absolute;background:var(--w);border:1px solid var(--l);border-radius:6px;box-shadow:0 4px 14px #0002;font-size:11px;color:var(--k);z-index:6;display:none;padding:3px}
+.dd.on{display:block}
+.dd div{padding:3px 8px;border-radius:4px}
+.dd div.on{background:var(--p)}
+.spot{position:absolute;border:3px solid #ffb400;border-radius:9px;box-shadow:0 0 0 9999px #15161c55;pointer-events:none;z-index:8;transition:all .6s cubic-bezier(.3,.8,.3,1)}
+.cur{position:absolute;width:26px;height:26px;z-index:9;pointer-events:none;transition:left .8s cubic-bezier(.4,.1,.2,1),top .8s cubic-bezier(.4,.1,.2,1);filter:drop-shadow(0 2px 2px #0005)}
+.rip{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:3px solid #ffb400;z-index:9;pointer-events:none;animation:rip .6s ease-out forwards}
+@keyframes rip{from{transform:scale(.2);opacity:1}to{transform:scale(1.4);opacity:0}}
+.flash{animation:fl 1s ease}
+@keyframes fl{30%{background:#ffb400;color:#15161c}}
+@media (prefers-reduced-motion:reduce){.spot,.cur,.sl .knob{transition:none}.rip{display:none}.flash{animation:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <h1>Project status: the Goodreads dashboard is live. Here is every control, step by step.</h1>
+ <p>A guided tour of the finished dashboard. The pointer walks to each button, filter and chart, clicks it, and the miniature reacts the way the real page does. Press play, use the arrows, or jump to a chapter.</p>
+ <div class="st">
+  <div class="ok"><b>Live</b><span>published as an artifact</span></div>
+  <div><b>11 pages</b><span>plus a page for every book</span></div>
+  <div><b>13,525</b><span>works · 5,554 authors</span></div>
+  <div><b>490M</b><span>ratings analysed</span></div>
+  <div><b>1 open item</b><span>review views need the reviews file</span></div>
+ </div>
+</div></header>
+<main class="wrap">
+ <section class="tour">
+  <div class="box" id="box" role="img" aria-label="Animated miniature of the dashboard"><div class="scr" id="scr"></div></div>
+  <div class="card" id="card" aria-live="polite"></div>
+ </section>
+ <h2 style="font-size:22px;margin-top:10px">Chapters</h2>
+ <nav class="idx" id="idx" aria-label="Chapters"></nav>
+</main>
+<script>
+{
+let r=11;const rnd=()=>(r=r*16807%2147483647)/2147483647;const seed=s=>{r=s};
+const GS=['Fiction','Romance','Fantasy','Mystery','Young adult','History','Children','Comics','Non-fiction','Poetry'];
+const TABS=[['overview','Overview'],['ratings','Ratings'],['genres','Genres'],['authors','Authors'],['network','Book network'],['time','Time & length'],['signals','Reader signals'],['next','Find my next book'],['compare','Compare'],['quality','Data quality'],['about','About this data']];
+const sp=()=>{const p=[...Array(8)].map((_,i)=>`${i*9},${18-(i<6?i*1.2:10-(i-6)*5)-rnd()*3}`).join(' ');return `<svg width="70" height="20" viewBox="0 0 70 20"><polyline points="${p}" fill="none" stroke="var(--g2)" stroke-width="1.5"/></svg>`};
+function area(w,h){seed(5);const cols=[2,1,3,4,5];let base=new Array(60).fill(0),o='';const prof=i=>(i<=52?Math.exp((i-52)/6):Math.exp(-((i-52)**2)/10));cols.forEach((c,ci)=>{const top=base.map((b,i)=>b+prof(i)*[.36,.22,.12,.18,.12][ci]*(h-14));const pts=top.map((v,i)=>`${i*w/59},${h-v}`).join(' ')+' '+base.map((v,i)=>`${(59-i)*w/59},${h-base[59-i]}`).join(' ');o+=`<polygon points="${pts}" fill="var(--g${c})"/>`;base=top});return `<svg class="ch2" viewBox="0 0 ${w} ${h}" height="${h}">${o}<line x1="0" y1="${h-.5}" x2="${w}" y2="${h-.5}" stroke="var(--l)"/></svg>`}
+function scatter(w,h){seed(9);let o='';for(let i=0;i<330;i++){const x=w/2+(rnd()+rnd()+rnd()-1.5)*w*.42,y=h/2+(rnd()+rnd()+rnd()-1.5)*h*.42;o+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="2.4" fill="var(--g${[1,2,3,4,5][i%5]})" opacity=".7"/>`}return `<svg class="ch2" viewBox="0 0 ${w} ${h}" height="${h}">${o}<line x1="${w/2}" y1="0" x2="${w/2}" y2="${h}" stroke="var(--k)" stroke-dasharray="4 4"/><line x1="0" y1="${h/2}" x2="${w}" y2="${h/2}" stroke="var(--k)" stroke-dasharray="4 4"/><text x="6" y="14" font-size="11" font-weight="600" fill="var(--k)">Hidden gems</text><text x="${w-6}" y="14" font-size="11" font-weight="600" text-anchor="end" fill="var(--k)">Crowd favourites</text><text x="6" y="${h-6}" font-size="11" font-weight="600" fill="var(--k)">Niche</text><text x="${w-6}" y="${h-6}" font-size="11" font-weight="600" text-anchor="end" fill="var(--k)">Overhyped</text></svg>`}
+function hist(w,h,c,mu=.6,s=.012){let o='';const n=40;for(let i=0;i<n;i++){const v=Math.exp(-((i/n-mu)**2)/s);o+=`<rect x="${i*w/n+1}" y="${h-v*(h-4)}" width="${w/n-2}" height="${v*(h-4)}" rx="1" fill="${c}"/>`}return `<svg class="ch2" viewBox="0 0 ${w} ${h}" height="${h}">${o}</svg>`}
+const starbar=p=>`<span class="tr">${p.map((v,k)=>`<i style="width:${v}%;background:${['#dc3c3d','#f2a0a0','#c9c9d2','#84b9f3','#1757ac'][k]};border-right:1px solid var(--w)"></i>`).join('')}</span>`;
+const books=[['The Hunger Games','Suzanne Collins','4.34 · 5.1M',4],['Harry Potter and the…','J.K. Rowling','4.45 · 5.0M',2],['Twilight','Stephenie Meyer','3.57 · 4.0M',4]];
+const bk=(b,id='')=>`<div class="bk" ${id?`id="${id}"`:''}><i style="background:var(--g${b[3]})"></i><span><b>${b[0]}</b><br><small>${b[1]}<br>${b[2]}</small></span></div>`;
+const head=(t,sub,id)=>`<div class="ht" ${id?`id="${id}"`:''}><b>${t}${sub?`<small>${sub}</small>`:''}</b><span class="xb"><span>CSV</span><span>PNG</span></span></div>`;
+/* screens */
+const SC={
+overview:()=>`<div class="h">30% of works in view are fantasy first, and output peaked in 2013</div>
+ <div class="kp" id="kpis">${[['Works','13,525'],['Authors','5,554'],['Ratings','490M'],['Reviews','831M'],['Avg rating','4.03 ★'],['Text-review rate','5.6%']].map(([l,v],i)=>`<div ${i===0?'id="kpi0"':''}><small>${l}</small><b>${v}</b>${sp()}</div>`).join('')}</div>
+ <div class="g2" style="margin-top:8px;grid-template-columns:1.5fr 1fr"><div class="c" id="tl">${head('Works by first publication year','Drag across the chart to filter years','tlh')}<div style="position:relative" id="tlplot">${area(500,140)}<div id="brush" style="position:absolute;top:0;bottom:0;left:72%;width:0;background:#ffb40044;border:1px solid #ffb400;display:none"></div></div></div>
+ <div style="display:grid;gap:8px"><div class="story" id="story"><b>Story of the dataset</b>1. <em>Children</em> is the best-rated primary genre at <em>4.06</em>.<br>2. The top 1% of works collect <em>32%</em> of all ratings.<br>3. Works over 500 pages average <em>4.08</em> vs 3.90.</div>
+ <div class="c" id="top">${head('Most-rated works in view')}<div class="bks" style="grid-template-columns:1fr 1fr">${bk(books[0],'bk0')}${bk(books[1])}</div></div></div></div>`,
+ratingsA:()=>`<div class="h">40% of all ratings in view are 5 stars; only 2% are 1 star</div><div class="g2" style="grid-template-columns:1.4fr 1fr"><div class="c" id="quad">${head('Rating against popularity, in four quadrants','Hover a dot for its book; click to open it')}<div id="qplot">${scatter(520,310)}</div></div>
+ <div class="c" id="mix">${head('Star mix by primary genre','Click a genre to filter')}${[['All in view',[2,5,19,34,40]],['Fiction',[3,7,23,36,31]],['Romance',[3,6,20,33,38]],['Fantasy',[2,4,17,33,44]],['Mystery',[2,6,22,38,33]],['Young adult',[3,6,20,32,40]],['History',[2,6,19,35,38]],['Children',[2,4,18,32,44]],['Comics',[2,4,15,33,47]]].map(([n,p],i)=>`<div class="rw" ${i===3?'id="mixF"':''}><span>${n}</span>${starbar(p)}<span>${p[4]}% ★5</span></div>`).join('')}</div></div>`,
+ratingsB:()=>`<div class="h">Ratings deep dive, continued</div><div class="g2"><div style="display:grid;gap:8px"><div class="c" id="hist">${head('Distribution of average ratings','Drag across bars to set the rating band')}<div style="position:relative">${hist(440,100,'var(--g2)')}<div id="hbrush" style="position:absolute;top:0;bottom:0;left:62%;width:0;background:#ffb40044;border:1px solid #ffb400;display:none"></div></div></div>
+ <div class="c" id="pol">${head('Polarisation: share at 1 or 5 stars','Works with 1,000+ ratings')}${hist(440,80,'var(--g7)',.35,.01)}</div></div>
+ <div style="display:grid;gap:8px"><div class="c" id="bayes">${head('What-if: Bayesian "true quality" ranking')}<div class="sl" id="bsl">Prior weight m<span class="rail"><span class="knob" id="knob"></span></span><b id="bm">5,000</b></div><table class="tbl"><tr><th>#</th><th>Work</th><th class="n">Raw</th><th class="n">Score</th><th class="n">Move</th></tr>${[['Words of Radiance','4.77','4.731','▲ 2'],['A Court of Mist and Fury','4.71','4.685','▲ 3'],['The Way of Kings','4.64','4.623','▲ 7'],['Harry Potter and the Deathly…','4.62','4.613','▲ 12']].map((x,i)=>`<tr><td>${i+1}</td><td>${x[0]}</td><td class="n">${x[1]}</td><td class="n">${x[2]}</td><td class="n up mv">${x[3]}</td></tr>`).join('')}</table></div>
+ <div class="c" id="anom">${head('Anomaly spotlight','Furthest from their genre mean, in standard deviations')}<table class="tbl"><tr><th>Work</th><th>Genre</th><th class="n">Avg</th><th class="n">z</th></tr><tr><td>One Night @ The Call Center</td><td>Romance</td><td class="n">2.47</td><td class="n dn">−5.7</td></tr><tr><td>Pamela: Or, Virtue Rewarded</td><td>Romance</td><td class="n">2.77</td><td class="n dn">−4.6</td></tr><tr><td>After Alice</td><td>Fantasy</td><td class="n">2.77</td><td class="n dn">−4.2</td></tr></table></div></div></div>`,
+genresA:()=>`<div class="h">The average work carries 2.7 genre groups besides fiction</div><div class="g2" style="grid-template-columns:1.4fr 1fr"><div class="c" id="tm"><div class="ht"><b>Genre and author treemap<small>Click a genre to filter, an author to open their profile</small></b><span class="xb"><span class="seg" id="tmseg"><span class="on">Works</span><span id="tmR">Ratings</span></span><span>CSV</span><span>PNG</span></span></div>
+ <svg class="ch2" viewBox="0 0 520 300" height="300">${[[0,0,250,180,2,'Fantasy 30%'],[254,0,150,180,1,'Romance 21%'],[408,0,112,110,3,'Mystery'],[408,114,112,66,4,'Young adult'],[0,184,180,116,5,'History'],[184,184,120,116,7,'Comics'],[308,184,110,116,6,'Children'],[422,184,98,116,8,'Non-fiction']].map(([x,y,w,h,g,l],i)=>`<g ${i===0?'id="tmF"':''}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="var(--g${g})"/><text x="${x+6}" y="${y+15}" font-size="11" font-weight="600" fill="#fff">${l}</text>${w>140?[0,1,2].map(j=>`<rect ${i===0&&j===0?'id="tmA"':''} x="${x+w-70}" y="${y+22+j*(h-26)/3}" width="64" height="${(h-26)/3-3}" rx="2" fill="#ffffffcc"/>${j===0?`<text x="${x+w-66}" y="${y+34}" font-size="9" fill="#15161c">${['J.K. Rowling','Nora Roberts'][i]||''}</text>`:''}`).join(''):''}</g>`).join('')}</svg></div>
+ <div class="c" id="hm">${head('Genre co-occurrence','Click a cell to filter works with both')}<svg class="ch2" viewBox="0 0 330 300" height="300">${(()=>{let o='';const L=['Fic','Rom','Fan','Mys','YA','His','Chi','Com'];for(let a=0;a<8;a++){o+=`<text x="34" y="${46+a*32}" font-size="10" text-anchor="end" fill="var(--m)">${L[a]}</text><text x="${52+a*34}" y="16" font-size="10" text-anchor="middle" fill="var(--m)">${L[a]}</text>`;for(let b=0;b<8;b++){const v=a===b?0:((a*7+b*3)%10)/10;o+=`<rect ${a===2&&b===4?'id="hmC"':''} x="${38+b*34}" y="${26+a*32}" width="31" height="29" rx="3" fill="${a===b?'var(--p)':`color-mix(in srgb,#0e3d7e ${Math.round(v*100)}%,#e6f0fd)`}"/>`}}return o})()}</svg></div></div>`,
+genresB:()=>`<div class="h">Genres over time, counts and ratings</div><div class="g2"><div class="c" id="sg"><div class="ht"><b>Genre share over time<small>Click a layer to filter</small></b><span class="xb"><span class="seg"><span class="on" id="sgC">Count</span><span id="sgS">Share</span></span><span>CSV</span><span>PNG</span></span></div><div id="sgplot">${area(440,250)}</div></div>
+ <div style="display:grid;gap:8px"><div class="c" id="tc">${head('Tag counts in view','A work counts once in each group it carries')}${[['Fiction',13181,0],['Romance',9254,1],['Fantasy',7402,2],['Mystery',6603,3],['Young adult',6447,4],['History',3953,5]].map(([n,v,g])=>`<div class="rw"><span>${n}</span><span class="tr"><i style="width:${v/131.81}%;background:var(--g${g})"></i></span><span>${v.toLocaleString()}</span></div>`).join('')}</div>
+ <div class="c" id="gq">${head('Average rating by genre group','Bars start at 3.5 stars')}${[['Comics',4.02,7],['Children',3.98,6],['Non-fiction',3.94,8],['Fantasy',3.93,2],['History',3.89,5]].map(([n,v,g])=>`<div class="rw"><span>${n}</span><span class="tr"><i style="width:${(v-3.5)/.55*100}%;background:var(--g${g})"></i></span><span>${v}</span></div>`).join('')}</div></div></div>`,
+authors:()=>`<div class="h">5,554 authors in view; the top 10 hold 15% of all ratings</div><div class="g2" style="grid-template-columns:1.3fr 1fr"><div class="c" id="lb"><div class="ht"><b>Author leaderboard<small>Click an author to open their profile</small></b><span class="xb"><span>CSV</span></span></div><span class="seg" id="asort"><span class="on" id="aV">Volume</span><span id="aQ">Quality</span><span id="aC">Consistency</span><span>Most works</span></span>
+ <table class="tbl" style="margin-top:5px"><tr><th>#</th><th>Author</th><th class="n">Works</th><th class="n">Ratings</th><th class="n">Avg</th><th class="n">Bayesian</th><th class="n">SD</th></tr>${[['J.K. Rowling',12,'17M','4.47','4.471','0.36'],['Suzanne Collins',8,'9.3M','4.27','4.265','0.16'],['Stephenie Meyer',8,'8.5M','3.62','3.624','0.26'],['Stephen King',53,'7.8M','4.03','4.030','0.28'],['Rick Riordan',24,'5.9M','4.32','4.317','0.16'],['J.R.R. Tolkien',7,'5.7M','4.33','4.332','0.26'],['Dan Brown',6,'5.0M','3.79','3.795','0.10'],['Cassandra Clare',22,'4.9M','4.28','4.278','0.20']].map((a,i)=>`<tr ${i===3?'id="aKing"':''}><td>${i+1}</td><td>${a[0]}</td>${a.slice(1).map(x=>`<td class="n">${x}</td>`).join('')}</tr>`).join('')}</table></div>
+ <div class="c" id="aqv">${head('Quality against volume','Each dot is an author with 3+ works')}${(()=>{seed(3);let o='';for(let i=0;i<120;i++){const x=20+rnd()*370,y=40+rnd()*220;o+=`<circle cx="${x}" cy="${y}" r="${3+rnd()*7}" fill="var(--g${[2,1,3,4][i%4]})" opacity=".6"/>`}return `<svg class="ch2" viewBox="0 0 400 300" height="300">${o}<text x="360" y="44" font-size="11" text-anchor="end" fill="var(--k)">J.K. Rowling</text></svg>`})()}</div></div>`,
+profile:()=>`<div class="h" style="font-size:26px">Stephen King</div><div style="font-size:12px;color:var(--m);margin:-4px 0 6px">53 works, 7.8M ratings, ranked #4 of 5,554 authors by total ratings. Mostly mystery and fantasy.</div>
+ <div style="display:flex;gap:6px;margin-bottom:8px"><span class="rb" id="pAll">← All authors</span><span class="rb" id="pCmp">Add to compare</span><span class="rb" id="pFil" style="background:var(--b);color:#fff;border-color:var(--b)">Filter every page to this author</span></div>
+ <div class="kp" style="grid-template-columns:repeat(5,1fr)" id="pK">${[['4.03 ★','rating-weighted average'],['4.030','Bayesian score'],['0.28','consistency (SD)'],['1974 to 2017','career span'],['3.8%','text-review rate']].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+ <div class="c" id="pTl" style="margin-top:8px">${head('Career timeline','Each work by year and average rating, sized by ratings. Click to open.')}${(()=>{seed(4);let o='',pts=[];for(let i=0;i<40;i++)pts.push([20+i*23,40+rnd()*120]);o+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="var(--l)" stroke-width="2"/>`;pts.forEach((p,i)=>o+=`<circle cx="${p[0]}" cy="${p[1]}" r="${4+rnd()*9}" fill="var(--g${i%2?3:2})" opacity=".75"/>`);return `<svg class="ch2" viewBox="0 0 940 190" height="190">${o}</svg>`})()}</div>`,
+network:()=>`<div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="h">Books readers link to The Hunger Games</div><span class="rb" id="nOpen">Open centre book</span></div><div class="c" id="nw">${head('Similarity network','Click a node to re-centre, double-click to open it, drag to rearrange')}${(()=>{seed(8);let o='',n=[[470,175,26,4]];for(let i=0;i<10;i++){const a=i/10*6.283;n.push([470+Math.cos(a)*170,175+Math.sin(a)*110,7+rnd()*9,i%2?2:4])}for(let i=1;i<=10;i++)for(let j=0;j<3;j++){const a=(i-1)/10*6.283+(j-1)*.25;n.push([470+Math.cos(a)*(280+rnd()*50),175+Math.sin(a)*(150+rnd()*10),4+rnd()*4,[2,4,1][j]])}
+ for(let i=1;i<=10;i++){o+=`<line x1="470" y1="175" x2="${n[i][0]}" y2="${n[i][1]}" stroke="var(--l)" stroke-width="1.5"/>`;for(let j=0;j<3;j++){const m=n[10+(i-1)*3+j+1];o+=`<line x1="${n[i][0]}" y1="${n[i][1]}" x2="${m[0]}" y2="${m[1]}" stroke="var(--l)"/>`}}
+ n.forEach((p,i)=>o+=`<circle ${i===3?'id="nNode"':''} cx="${p[0].toFixed(0)}" cy="${p[1].toFixed(0)}" r="${p[2].toFixed(1)}" fill="var(--g${p[3]})" ${i>25?'opacity=".3"':''} stroke="${i===0?'#ffb400':'var(--w)'}" stroke-width="${i===0?4:1.5}"/>`);
+ return `<svg class="ch2" viewBox="0 0 940 350" height="350">${o}<text x="470" y="218" font-size="12" text-anchor="middle" font-weight="600" fill="var(--k)" paint-order="stroke" stroke="var(--w)" stroke-width="4">The Hunger Games</text><text x="${n[3][0]+14}" y="${n[3][1]+4}" font-size="11" fill="var(--k)" paint-order="stroke" stroke="var(--w)" stroke-width="4">Clockwork Prince</text></svg>`})()}</div>`,
+time:()=>`<div class="h">The sweet spot: works of 600 to 700 pages average 4.12 stars</div><div class="g2" style="grid-template-columns:1.5fr 1fr"><div class="c" id="hx">${head('Page count against rating','Click a hexagon to filter its page range')}${(()=>{let o=`<rect x="${20+600*.6*.84}" y="0" width="${50}" height="300" fill="#ffb400" opacity=".2"/><text x="${20+600*.66*.84+10}" y="14" font-size="10" fill="var(--k)">Sweet spot 600 to 700 pages</text>`;for(let r2=0;r2<12;r2++)for(let c=0;c<22;c++){const x=26+c*23+(r2%2?11:0),y=30+r2*21;const v=Math.exp(-((c-8)**2)/30-((r2-5)**2)/8);if(v<.04)continue;o+=`<path ${r2===5&&c===8?'id="hxC"':''} transform="translate(${x},${y})" d="M0,-12 L10,-6 L10,6 L0,12 L-10,6 L-10,-6Z" fill="color-mix(in srgb,#0e3d7e ${Math.round(v*100)}%,#e6f0fd)" stroke="var(--w)"/>`}return `<svg class="ch2" viewBox="0 0 560 300" height="300">${o}</svg>`})()}</div>
+ <div style="display:grid;gap:8px"><div class="c" id="dec">${head('Works per decade','Click a decade to filter to it')}${[['1970s',168],['1980s',343],['1990s',770],['2000s',3005],['2010s',8509]].map(([n,v])=>`<div class="rw" ${n==='2000s'?'id="d2000"':''}><span>${n}</span><span class="tr"><i style="width:${v/85.09}%;background:var(--g2)"></i></span><span>${v.toLocaleString()}</span></div>`).join('')}</div>
+ <div class="c" id="dp">${head('Median pages and mean rating by decade','Two measures, two separate charts')}<svg class="ch2" viewBox="0 0 300 120" height="120"><polyline points="10,90 40,70 70,65 100,52 130,50 160,62 190,61 220,52 250,24 280,30" fill="none" stroke="var(--g2)" stroke-width="2"/><polyline points="10,110 280,110" stroke="var(--l)"/></svg></div></div></div>`,
+signals:()=>`<div class="h">Fiction readers write the most: 9.5 text reviews per 100 ratings</div><div class="c" id="sBan" style="background:var(--p);border-style:dashed;font-size:11px;margin-bottom:8px">The data dictionary describes a reviews table, but only the works file was uploaded. This page uses work-level signals.</div>
+ <div class="g2"><div class="c" id="trg">${head('Text reviews per 100 ratings, by primary genre','Click a genre to filter')}${[['Fiction',9.5,0],['Romance',6.3,1],['Young adult',6.2,4],['Mystery',5.9,3],['Non-fiction',5.7,8],['History',5.4,5],['Comics',5.3,7]].map(([n,v,g])=>`<div class="rw"><span>${n}</span><span class="tr"><i style="width:${v/.095}%;background:var(--g${g})"></i></span><span>${v}</span></div>`).join('')}</div>
+ <div class="c" id="wc"><div class="ht"><b>Description vocabulary by rating band<small>Words most distinctive to each band</small></b><span class="xb"><span>CSV</span></span></div><span class="seg" id="wseg"><span>Under 3.5</span><span id="wLow">3.5 to 3.8</span><span>3.8 to 4.1</span><span>4.1 to 4.4</span><span class="on" id="wTop">4.4 and up</span></span><div class="cl" id="cloud" style="margin-top:8px"></div></div></div>`,
+next:()=>`<div class="h">Find my next book</div><div class="g2"><div class="c" id="lk">${head('Books you liked','Type to search titles; picks are remembered')}<div class="in wide" id="lkIn" style="display:block;padding:5px 8px;font-size:13px;color:var(--m)">Search a title…</div><div class="dd" id="lkDD" style="left:10px;right:10px;top:76px"><div class="on">The Name of the Wind · Patrick Rothfuss</div><div>The Name of the Star · Maureen Johnson</div></div>
+ <div class="bks" style="margin-top:8px" id="lkB">${bk(['Harry Potter and the…','J.K. Rowling','4.45 · 5.0M',2])}${bk(['Nineteen Eighty-Four','George Orwell','4.14 · 2.1M',2])}${bk(['Animal Farm','George Orwell','3.88 · 2.0M',2])}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px"><span class="rb" id="lkR" style="text-align:center">Remove</span><span class="rb" style="text-align:center">Remove</span><span class="rb" style="text-align:center">Remove</span></div></div>
+ <div class="c" id="rec">${head('Your ranked suggestions','Each suggestion says why it was picked')}<table class="tbl"><tr><th>#</th><th>Suggestion</th><th>Why</th><th class="n">Match</th></tr>${[['A Modest Proposal','Readers link it to Nineteen Eighty-Four','6.8'],['The Mark of Athena','Readers link it to Harry Potter…','6.2'],['Master i Margarita','Readers link it to Nineteen Eighty-Four','5.5'],['The Woman Who Rides Like a Man','Readers link it to Harry Potter…','5.4'],['Der Prozess','Readers link it to Animal Farm','5.1'],['The Lost Colony','Readers link it to Harry Potter…','4.9']].map((x,i)=>`<tr ${i===0?'id="rec0"':''}><td>${i+1}</td><td><b>${x[0]}</b></td><td>${x[1]}</td><td class="n">${x[2]}</td></tr>`).join('')}</table></div></div>`,
+compare:()=>`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div class="h">Comparing The Hunger Games, Stephen King, Fantasy</div><div style="display:flex;gap:3px;flex-wrap:wrap;max-width:420px" id="cAdd">${GS.slice(0,6).map((g,i)=>`<span class="gb"><i style="background:var(--g${i})"></i>+ ${g}</span>`).join('')}</div></div>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${[['book','The Hunger Games',['1','5.1M','4.34','4.339','55%','56%','3.1%','374','2008'],[1,3,11,30,55]],['author','Stephen King',['53','7.8M','4.03','4.030','39%','40%','3.8%','434','1997'],[2,5,20,34,39]],['genre','Fantasy & paranormal',['7,402','273M','4.07','4.07','42%','44%','5.3%','341','2011'],[2,5,18,33,42]]].map(([k,n,v,p],i)=>`<div class="c" ${i===0?'id="cCard"':''}><small style="color:var(--m)">${k}</small><div style="font:600 15px Fraunces,Georgia,serif">${n}</div>${starbar(p)}<table class="tbl" style="margin-top:4px">${['Works','Ratings','Weighted avg','Bayesian','5-star share','Polarisation','Text-review rate','Median pages','Median year'].map((l,j)=>`<tr><td>${l}</td><td class="n" ${(j===2&&i===0)||(j===1&&i===2)?'style="font-weight:700;color:var(--b)"':''}>${v[j]}</td></tr>`).join('')}</table><div style="display:flex;gap:4px;margin-top:5px"><span class="rb" ${i===0?'id="cRm"':''}>Remove</span><span class="rb">Open</span></div></div>`).join('')}</div>`,
+quality:()=>`<div class="h">24% of works lack similar books in the file, the field missing most often</div><div class="g2"><div class="c" id="dq">${head('Missing values by field','Share of all works without the field')}${[['Similar books inside file',23.8],['Real cover image',19.4],['ISBN-10',15.2],['ISBN-13',12.3],['Page count',5.4],['Description',1.2],['Publication year',.1]].map(([n,v])=>`<div class="rw" style="grid-template-columns:120px 1fr 40px"><span>${n}</span><span class="tr"><i style="width:${v*4}%;background:var(--g3)"></i></span><span>${v}%</span></div>`).join('')}</div>
+ <div class="c" id="dqg">${head('Missing share by primary genre','Darker cells mean more gaps')}<table class="tbl"><tr><th>Genre</th><th class="n">No ISBN</th><th class="n">No pages</th><th class="n">No cover</th><th class="n">No similar</th></tr>${[['Romance',36,7,17,26],['Fantasy',13,5,21,18],['Mystery',7,7,28,36],['Children',2,9,31,51],['Non-fiction',3,8,28,72]].map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td class="n" style="background:color-mix(in srgb,#dc3c3d ${Math.round(v*.8)}%,transparent)">${v}%</td>`).join('')}</tr>`).join('')}</table></div></div>
+ <div class="c" id="dqn" style="margin-top:8px;font-size:11px">${head('Notes on consistency')}Star counts always sum to ratings_count · reviews_count exceeds ratings for almost every work · 44,840 similar-book links point inside the file · the reviews table is not in the upload.</div>`,
+about:()=>`<div class="h">About this data</div><div class="c" id="ab" style="font-size:11px"><table class="tbl">${[['Average rating','Star-weighted mean of the 1 to 5 star counts'],['Primary genre','First specific genre group in the tag list; fiction is skipped'],['Polarisation','(1-star + 5-star ratings) ÷ all ratings'],['Text-review rate','text_reviews_count ÷ ratings'],['Bayesian score','(n × avg + m × C) ÷ (n + m), m set by the Ratings slider'],['Genre percentile','Share of the same genre rated at or below this work'],['Anomaly z','(work average − genre mean) ÷ genre standard deviation'],['Quadrants','Split at the medians of ratings count and average rating'],['Consistency','Standard deviation of an author\'s work averages, 3+ works'],['Sweet spot','The 100-page window with the highest mean rating, 150+ works'],['Recommender score','Similarity links, genre overlap, same author, quality prior'],['Keys','Ctrl K or ⌘K opens search; Esc closes it and stops presenting']].map(([a,b])=>`<tr><td style="font-weight:600;width:150px">${a}</td><td>${b}</td></tr>`).join('')}</table></div>`,
+book:()=>`<div style="display:flex;gap:5px;margin-bottom:8px" id="bBtns"><span class="rb" id="bBack">← Back</span><span class="rb" id="bCmp">Add to compare</span><span class="rb" id="bLike">Add to liked books</span><span class="rb" id="bNet">Show in network</span><span class="rb" id="bAuth">Author profile</span></div>
+ <div style="display:grid;grid-template-columns:120px 1fr;gap:14px"><div id="bCover" style="height:180px;border-radius:3px 7px 7px 3px;background:var(--g4);position:relative;padding:22px 12px;color:#fff;font:600 16px/1.15 Fraunces,Georgia,serif;box-shadow:inset 8px 0 0 #0003">The Hunger Games<span style="position:absolute;right:12px;top:0;width:10px;height:26px;background:#ffb400"></span><small style="position:absolute;bottom:14px;left:12px;font:500 9px Inter">Suzanne Collins</small></div>
+ <div><div style="font:600 26px/1.1 Fraunces,Georgia,serif;color:var(--k)">The Hunger Games</div><div style="font-size:12px;color:var(--m)">by <u>Suzanne Collins</u> · 2008 · 374 pages</div><div style="display:flex;gap:4px;margin:6px 0" id="bChips">${[0,1,2,3,4].map(i=>`<span class="gb"><i style="background:var(--g${i})"></i>${GS[i]}</span>`).join('')}</div>
+ <div class="kp" id="bMeta" style="grid-template-columns:repeat(6,1fr)">${[['4.34 ★','5.1M ratings'],['98%','percentile in YA'],['4.339','Bayesian score'],['56%','polarisation'],['+1.8','z within genre'],['3.1%','text-review rate']].map(([v,l])=>`<div><b style="font-size:16px">${v}</b><small>${l}</small></div>`).join('')}</div>
+ <div style="font-size:11px;margin-top:6px;color:var(--k)">Winning will make you famous. Losing means certain death. The nation of Panem, formed from a post-apocalyptic North America…</div></div></div>
+ <div class="g2" style="margin-top:8px"><div class="c" id="bHist">${head('Rating histogram')}${[[5,55],[4,30],[3,11],[2,3],[1,1]].map(([s,p])=>`<div class="rw"><span>${s} star</span><span class="tr"><i style="width:${p/.55}%;background:${['','#dc3c3d','#f2a0a0','#c9c9d2','#84b9f3','#1757ac'][s]}"></i></span><span>${p}%</span></div>`).join('')}</div><div class="c" id="bSim">${head('Similar books in this file','17 of its links are in the file')}<div class="bks">${bk(['The Adoration of…','Mary E. Pearson','3.70 · 41k',4])}${bk(['Little Brother','Cory Doctorow','3.94 · 41k',4])}${bk(['Froi of the Exiles','Melina Marchetta','4.30 · 15k',2])}</div></div></div>`};
+/* shell */
+function shell(name,tab){return `<div class="hd"><div class="ttl">Goodreads works dashboard<small>13,525 works by 5,554 authors, from the uploaded Goodreads file</small></div><span class="tb" id="tBack">← Back</span><span class="tb" id="tSearch">Search<kbd>Ctrl K</kbd></span><span class="tb" id="tShare">Share view</span><span class="tb" id="tPresent">Present</span><span class="tb" id="tTheme">Theme</span></div>
+ <div class="tabs" id="tabs">${TABS.map(([k,l])=>`<span class="tab ${k===tab?'on':''}" id="tab-${k}">${l}</span>`).join('')}</div>
+ <div class="fs" id="fstrip"><div class="fr"><span class="ff" id="fYear">Published <span class="in" id="y0">1900</span> to <span class="in" id="y1">2021</span></span><span class="ff" id="fRat">Avg rating <span class="in" id="r0">1.0</span> to <span class="in" id="r1">5.0</span></span><span class="ff" id="fPag">Pages <span class="in" id="p0">0</span> to <span class="in" id="p1">1000</span></span><span class="ff" id="fMin">Min ratings <span class="in" id="mr">Any ▾</span></span><span class="ff" id="fAut">Author <span class="in wide" id="au" style="color:var(--m)">Any author</span></span><span class="rb" id="fReset">Reset filters</span></div>
+ <div class="fr" id="fGen"><span class="ff">Genres <span class="in" id="fMatch" style="min-width:0">match any ▾</span></span>${GS.map((g,i)=>`<span class="gb" id="g${i}"><i style="background:var(--g${i})"></i>${g}</span>`).join('')}</div></div>
+ <div class="cr" id="crumbs">Catalogue › <b id="crPage">${(TABS.find(t=>t[0]===tab)||[0,'Book: The Hunger Games'])[1]}</b><span id="crChips"></span><span class="cnt" id="crCount">13,525 of 13,525 works</span></div>
+ <div class="ct" id="ct">${SC[name]()}</div>
+ <div class="ov" id="ov"></div><div class="pbar" id="pbar">Presenting Ratings · 2 of 9<span class="tb" style="background:#ffffff22">Stop</span></div><div class="tray" id="tray"><b>Compare (2/4)</b><span class="fc">The Hunger Games</span><span class="fc">Stephen King</span><span class="tb" style="background:var(--b);border-color:var(--b)">Open</span><span class="rb">Clear</span></div><div class="tip" id="tip"></div><div class="dd" id="dd"></div>
+ <svg class="cur" id="cur" viewBox="0 0 24 24"><path d="M4 2 L4 20 L9 15 L12.5 22 L15.5 20.5 L12 14 L19 14 Z" fill="#fff" stroke="#15161c" stroke-width="1.6" stroke-linejoin="round"/></svg><div class="spot" id="spot"></div>`}
+/* effects */
+const $=id=>document.getElementById(id);
+const chip=(t)=>{$('crChips').insertAdjacentHTML('beforeend',` <span class="fc">${t} ×</span>`)};
+const cnt=t=>{$('crCount').textContent=t;$('crCount').classList.add('flash')};
+function tip(id,html,dx=10,dy=10){const e=$(id),s=$('scr'),b=rel(e);const t=$('tip');t.innerHTML=html;t.style.left=Math.min(1000-230,b.x+b.w/2+dx)+'px';t.style.top=(b.y+b.h/2+dy)+'px';t.classList.add('on')}
+function dd(id,items,sel=0){const b=rel($(id));const d=$('dd');d.innerHTML=items.map((x,i)=>`<div class="${i===sel?'on':''}">${x}</div>`).join('');d.style.left=b.x+'px';d.style.top=(b.y+b.h+3)+'px';d.classList.add('on')}
+function pal(q,items){$('ov').innerHTML=`<div class="pal"><div class="q">${q||'<span style="color:var(--m)">Jump to a book, author, genre or page</span>'}</div>${items.map((x,i)=>`<div class="it ${i===0?'on':''}"><span>${x[0]}</span><small>${x[1]}</small></div>`).join('')}</div>`;$('ov').classList.add('on')}
+const CLOUD={top:[['sailor',30],['corps',24],['volume',23],['kingdoms',21],['wizard',22],['gods',19],['council',18],['harry',20],['knights',17],['armies',16],['throne',16],['lord',17]],low:[['sixteen',28],['fifteen',24],['debut',22],['dress',20],['freak',18],['village',19],['marriage',18],['dreams',16],['mom',17],['parents',16],['sunday',15],['meets',15]]};
+const cloud=k=>{$('cloud').innerHTML=CLOUD[k].map(([w,s],i)=>`<span style="font-size:${s}px;color:${i%3===0?'var(--b)':i%3===1?'var(--k)':'var(--m)'}">${w}</span>`).join('')};
+/* steps: [chapter, screen, tab, target id, title, what, how, effect] */
+const C=[];let ch='';
+const step=(s,tab,at,t,what,how,fx)=>C.push({ch,s,tab,at,t,what,how,fx});
+ch='Status';
+step('overview','overview','kpis','Where the project stands','The Goodreads dashboard is built and live. All 11 pages, a page for every book, global filters, cross-filtering, shareable links and every add-on from the prompt are done.','<b>Open item:</b> the reader-sentiment views (reading time, spoilers, helpful votes) need the reviews file, which was not uploaded. Add it to the project and those views can be built.');
+ch='Top bar';
+step('overview','overview','tabs','Page tabs','Eleven tabs run across the indigo band. The marigold underline marks the page you are on.','<b>Click</b> any tab to switch pages. Your filters stay on as you move.',()=>{$('tab-overview').classList.remove('on');$('tab-ratings').classList.add('on');$('crPage').textContent='Ratings'});
+step('overview','overview','tBack','Back','Steps back through your own history of views: pages, drill-downs and filter changes.','<b>Click</b> to undo your last move, for example to leave a book page and return to the chart you came from.',()=>$('tBack').classList.add('flash'));
+step('overview','overview','tSearch','Search (Ctrl K)','Opens a command palette that searches pages, genres, authors and 13,525 book titles.','<b>Click</b> or press <b>Ctrl K</b> (⌘K on a Mac). Type, move with the arrow keys, press <b>Enter</b> to jump, <b>Esc</b> to close.',()=>pal('hunger',[['The Hunger Games','Suzanne Collins · book'],['The Hunger Games Box Set','Suzanne Collins · book'],['Hunger','Michael Grant · book']]));
+step('overview','overview','tShare','Share view','Copies a link that reopens this exact view: the page, the book or author you opened, and every filter.','<b>Click</b> and the button briefly says "Link copied". Paste the link into a chat or email.',()=>{$('tShare').textContent='Link copied';$('tShare').classList.add('flash')});
+step('overview','overview','tPresent','Present','Starts an automatic tour that moves through nine pages, nine seconds each, for a meeting or a wall screen.','<b>Click</b> to start. A bar at the bottom shows where you are; press <b>Stop</b> or <b>Esc</b> to end it. Clicking any tab also stops it.',()=>$('pbar').classList.add('on'));
+step('overview','overview','tTheme','Theme','Switches the whole dashboard between light and dark. Every chart redraws in the matching colours.','<b>Click</b> to flip. Click again to go back.',()=>$('scr').classList.add('dk'));
+ch='Filters';
+step('overview','overview','fstrip','The filter strip','Six filters sit under the tabs and apply to every page at once: published year, genres, author, average rating, pages and minimum ratings.','Change any of them and every chart, table and count updates. On a phone the strip folds behind a <b>Show filters</b> button.');
+step('overview','overview','fYear','Published years','Limits works to a first-publication year range. At 1900 the lower end is open, so older works stay in.','<b>Type</b> a start and end year. Or drag across the Overview timeline to set it for you.',()=>{$('y0').textContent='1990';$('y1').textContent='2015';$('y0').classList.add('hot');$('y1').classList.add('hot');chip('1990 to 2015');cnt('10,780 of 13,525 works')});
+step('overview','overview','g2','Genre chips','Ten genre groups, each with its colour from the charts. A pressed chip has a dark outline.','<b>Click</b> a chip to add that genre, click again to remove it. You can press several.',()=>{$('g2').classList.add('on');chip('Fantasy');cnt('7,402 of 13,525 works')});
+step('overview','overview','fMatch','Match any or match all','Decides how several pressed genres combine.','<b>Match any</b> keeps works in at least one pressed genre. <b>Match all</b> keeps only works carrying every pressed genre, such as fantasy and young adult together.',()=>dd('fMatch',['match any','match all'],1));
+step('overview','overview','fAut','Author','Narrows everything to one author.','<b>Type</b> a name; suggestions appear from all 5,554 authors. Clear the box to remove it.',()=>{$('au').textContent='Stephen King';$('au').style.color='var(--k)';$('au').classList.add('hot');dd('au',['Stephen King','Stephen Hawking','Stephen Fry']);chip('Stephen King');cnt('53 of 13,525 works')});
+step('overview','overview','fRat','Average rating band','Keeps works whose star-weighted average falls inside the band.','<b>Type</b> a minimum and maximum between 1 and 5, or drag across the rating histogram on the Ratings page.',()=>{$('r0').textContent='4.0';$('r0').classList.add('hot');chip('4.00 to 5.00 stars')});
+step('overview','overview','fPag','Page band','Keeps works within a page count range. Works with no page count drop out while this is set.','<b>Type</b> the range, or click a hexagon on the Time and length page.',()=>{$('p0').textContent='300';$('p1').textContent='500';$('p0').classList.add('hot');$('p1').classList.add('hot');chip('300 to 500 pages')});
+step('overview','overview','fMin','Minimum ratings','Hides little-known works so averages are not swayed by a handful of votes.','<b>Pick</b> Any, 1,000+, 10,000+, 100,000+ or 1M+.',()=>dd('mr',['Any','1,000+','10,000+','100,000+','1M+'],2));
+step('overview','overview','fReset','Reset filters','Clears every filter in one click and brings back all 13,525 works.','<b>Click</b> whenever a page looks empty or you want a fresh start.',()=>$('fReset').classList.add('flash'));
+step('overview','overview','crumbs','Breadcrumbs and filter chips','The line under the strip says where you are, lists each active filter as a marigold chip, and counts the works that pass.','<b>Click ×</b> on a chip to drop just that filter. The count on the right tells you how many works every chart is using.',()=>{chip('Fantasy');chip('10k+ ratings');cnt('3,109 of 13,525 works')});
+ch='Overview';
+step('overview','overview','kpis','Headline figures','Six cards: works, authors, ratings, reviews, average rating and text-review rate. Each has a sparkline by decade from the 1950s, with a marigold dot on the latest.','Read them first: they recount for whatever is filtered.');
+step('overview','overview','tlplot','Brush the timeline','Works per first-publication year, stacked by primary genre, with a colour legend above.','<b>Drag</b> across the chart to set the year filter for every page. <b>Hover</b> for the count in any year and genre.',()=>{const b=$('brush');b.style.display='block';b.style.left='58%';requestAnimationFrame(()=>{b.style.transition='width .8s';b.style.width='30%'});chip('1990 to 2015')});
+step('overview','overview','story','Story of the dataset','Up to five plain-language insights written from the works in view: best and worst rated genre, how concentrated attention is, long versus short books, the most polarising work and the top author.','Change a filter and the story rewrites itself.');
+step('overview','overview','bk0','Book cards','The most-rated works in view, each with a generated cover in its genre colour, author, rating and ratings count.','<b>Click</b> a card to open that book\'s page. Book cards work the same way on every page.');
+step('overview','overview','tlh','CSV and PNG buttons','Every chart card has export buttons in its top-right corner.','<b>CSV</b> saves the data behind the chart; <b>PNG</b> saves the picture. Your browser asks you to confirm the download.',()=>{$('ov').innerHTML=`<div class="dlg"><b>Save goodreads-ovtime.csv?</b>The page wants to download a 2 KB file.<div style="display:flex;gap:6px;justify-content:flex-end;margin-top:12px"><span class="rb">Cancel</span><span class="rb" style="background:var(--b);color:#fff">Save</span></div></div>`;$('ov').classList.add('on')});
+ch='Ratings';
+step('ratingsA','ratings','qplot','Quadrant chart','Every work as a dot: average rating up, ratings count (log scale) across, coloured by primary genre. Dashed lines sit at the medians.','<b>Hover</b> a dot for its title, author, rating and polarisation. <b>Click</b> to open the book. The four corner labels count works in each quadrant.',()=>tip('qplot','<b>Words of Radiance</b><br>Brandon Sanderson<br>4.77 ★ · 114,000 ratings',-60,-80));
+step('ratingsA','ratings','mixF','Star mix by genre','Each bar is 100% of a genre\'s ratings, from 1 star in red to 5 stars in deep blue. The top row is everything in view.','<b>Click</b> a genre row to filter the whole dashboard to it.',()=>{$('g2').classList.add('on');chip('Fantasy')});
+step('ratingsB','ratings','hist','Rating histogram','How average ratings spread across works, in 0.05-star bins.','<b>Drag</b> across bars to set the rating band filter. <b>Hover</b> a bar for its count.',()=>{const b=$('hbrush');b.style.display='block';requestAnimationFrame(()=>{b.style.transition='width .8s';b.style.width='22%'});chip('4.05 to 4.40 stars')});
+step('ratingsB','ratings','pol','Polarisation','The share of each work\'s ratings at 1 or 5 stars, for works with 1,000+ ratings. A dashed line marks the median, 35%.','High values mean readers split to the extremes. <b>Hover</b> a bar for its range and count.');
+step('ratingsB','ratings','bsl','What-if slider','Ranks works by a Bayesian "true quality" score that pulls each average toward the catalogue mean of 3.92 by m phantom ratings.','<b>Drag</b> the slider. Low m trusts raw averages; high m rewards books many people rated. At 60,000 the Harry Potter books take the top four places. The arrows show each book\'s move against its raw-average rank.',()=>{$('knob').style.left='85%';$('bm').textContent='60,000';const rows=[['Harry Potter and the Deathly…','4.62','4.594','▲ 15'],['Harry Potter and the Half-Blood…','4.54','4.521','▲ 63'],['Harry Potter and the Prisoner…','4.53','4.514','▲ 75'],['Harry Potter and the Goblet…','4.53','4.511','▲ 77']];document.querySelectorAll('#bayes tr').forEach((tr,i)=>{if(!i)return;const c=tr.children,x=rows[i-1];c[1].textContent=x[0];c[2].textContent=x[1];c[3].textContent=x[2];c[4].textContent=x[3];tr.classList.add('flash')})});
+step('ratingsB','ratings','anom','Anomaly spotlight','Works with 5,000+ ratings whose average sits furthest from their genre\'s mean, measured in standard deviations (z). Across the whole file the biggest outliers are unusually low: One Night @ The Call Center sits 5.7 below the romance mean.','<b>Click</b> a row to open the book and see why it stands out.');
+ch='Genres';
+step('genresA','genres','tmF','Treemap: genres and authors','Each genre block holds its top eight authors; the remainder is grouped as other authors.','<b>Click</b> a genre block to filter to it. <b>Click</b> an author tile to open their profile. <b>Hover</b> for counts and shares.',()=>{$('g2').classList.add('on');chip('Fantasy')});
+step('genresA','genres','tmR','Works or ratings','Switches what sizes the treemap blocks.','<b>Works</b> sizes by how many books; <b>Ratings</b> sizes by reader attention, which makes the big authors stand out.',()=>{const s=$('tmseg').children;s[0].classList.remove('on');s[1].classList.add('on')});
+step('genresA','genres','hmC','Co-occurrence heatmap','Each cell is the share of the row genre\'s works that also carry the column genre. Darker means more overlap.','<b>Click</b> a cell to filter to works with both genres; the match switches to "all" for you.',()=>{$('g2').classList.add('on');$('g4').classList.add('on');chip('Fantasy + Young adult');cnt('4,365 of 13,525 works')});
+step('genresB','genres','sgplot','Streamgraph over time','Primary genre of works by publication year, 1960 to 2021.','<b>Click</b> a layer to filter to that genre. <b>Hover</b> for the year\'s count and share.');
+step('genresB','genres','sgS','Count or share','Switches the streamgraph between raw counts and each genre\'s share of the year.','<b>Share</b> shows how the mix changed even when total output was small.',()=>{$('sgC').classList.remove('on');$('sgS').classList.add('on')});
+step('genresB','genres','tc','Tag counts and ratings by genre','Two bar lists: how many works carry each genre group, and each group\'s average rating, with bars starting at 3.5 stars so gaps show.','<b>Click</b> any row to filter to that genre.');
+ch='Authors';
+step('authors','authors','asort','Leaderboard sorting','The top 25 authors in view, with works, ratings, weighted average, Bayesian score and SD.','<b>Volume</b> ranks by total ratings, <b>Quality</b> by Bayesian score, <b>Consistency</b> by lowest spread across books (3+ works), <b>Most works</b> by output.',()=>{$('aV').classList.remove('on');$('aQ').classList.add('on')});
+step('authors','authors','aqv','Quality against volume','Each dot is an author with 3+ works: total ratings across, weighted average up, size by number of works.','<b>Hover</b> for the numbers, <b>click</b> a dot to open that author\'s profile.');
+step('authors','authors','aKing','Open an author','Any author name in a table or chart opens their profile.','<b>Click</b> the row.');
+step('profile','authors','pK','Author profile','Rating-weighted average, Bayesian score, consistency, career span and text-review rate, plus their rank among all authors.','Profiles always show the author\'s full catalogue.');
+step('profile','authors','pTl','Career timeline','Every work by publication year and average rating, sized by ratings and coloured by genre. Below it, all their books as cards; ones hidden by other filters are faded.','<b>Click</b> a bubble or card to open the book.');
+step('profile','authors','pFil','Profile buttons','<b>All authors</b> returns to the leaderboard. <b>Add to compare</b> puts the author in the compare tray.','<b>Filter every page to this author</b> sets the author filter and takes you to the Overview, so every chart is about them.',()=>{$('au').textContent='Stephen King';$('au').style.color='var(--k)';chip('Stephen King');cnt('53 of 13,525 works')});
+ch='Network';
+step('network','network','nw','Similarity network','Books linked by the similar-books field, two steps out from a centre book (marigold ring). Node size is ratings, colour is genre. Books outside your filters are faded.','<b>Drag</b> nodes to rearrange. <b>Hover</b> to see whether a book is a direct link or a second step.');
+step('network','network','nNode','Re-centre or open','The graph follows you from book to book.','<b>Click</b> a node to make it the new centre. <b>Double-click</b> to open its book page. Below the graph, "Closest neighbours" lists the most-rated linked books.',()=>tip('nNode','<b>Clockwork Prince</b><br>Cassandra Clare<br>4.46 ★ · 340k ratings<br>Direct link',10,10));
+step('network','network','nOpen','Open centre book','Jumps straight to the centre book\'s detail page.','<b>Click</b> it, or use Search to pick a different centre.');
+ch='Time & length';
+step('time','time','hxC','Hexbin: pages against rating','Every work placed by page count and rating, binned into hexagons shaded by how many works fall inside.','<b>Hover</b> a hexagon for its count, page range and mean rating. <b>Click</b> it to set the page filter to that range.',()=>{chip('300 to 350 pages');cnt('2,699 of 13,525 works')});
+step('time','time','hx','The sweet spot band','The marigold band marks the 100-page window with the highest mean rating among windows holding 150+ works: 600 to 700 pages, 4.12 stars.','The band and the page title recalculate for whatever you filter.');
+step('time','time','d2000','Works per decade','Counts by decade, with works before 1900 grouped. Two small charts show median pages and mean rating by decade on separate scales.','<b>Click</b> a decade row to filter years to that decade.',()=>{$('y0').textContent='2000';$('y1').textContent='2009';chip('2000 to 2009');cnt('3,005 of 13,525 works')});
+ch='Reader signals';
+step('signals','signals','sBan','Why this page is different','The reviews table described in the data dictionary was not uploaded, so the page says so and works with what the works file has.','Upload the reviews file to unlock reading duration, helpfulness and spoiler views.');
+step('signals','signals','trg','Text reviews per 100 ratings','How often a rating comes with written words, by primary genre. Fiction-first works lead at 9.5. A second chart compares review rate with average rating.','<b>Click</b> a genre row to filter.');
+step('signals','signals','wLow','Description word cloud','The words most distinctive to works in each rating band, from book descriptions. Bigger words are more distinctive.','<b>Click</b> a band. Top-rated books lean on epic words (sailor, kingdoms, wizard); lower bands on coming-of-age words (sixteen, dress, mom).',()=>{$('wTop').classList.remove('on');$('wLow').classList.add('on');cloud('low')});
+ch='Find my next book';
+step('next','next','lkIn','Pick books you liked','Three liked books drive the recommender. Your picks are remembered in this browser.','<b>Type</b> two or more letters of a title and click a suggestion. A fourth pick replaces the oldest.',()=>{$('lkIn').textContent='name of the';$('lkIn').style.color='var(--k)';$('lkDD').classList.add('on')});
+step('next','next','lkR','Remove a pick','Each liked book has its own Remove button.','<b>Click</b> it and the suggestions recalculate at once. You can also add or remove picks from any book page.');
+step('next','next','rec0','Ranked suggestions','Fifteen suggestions scored from direct and second-step similar-book links, genre overlap, same author and a quality prior. Each says why it was picked.','<b>Click</b> a row to open the book. Suggestions respect your filters, so set genre or years first for tighter picks.');
+ch='Compare';
+step('compare','compare','tray','The compare tray','Whenever something is queued for comparison, a tray appears in the bottom-right corner on every page.','<b>Open</b> goes to the Compare page; <b>Clear</b> empties the tray. It holds up to four items.',()=>$('tray').classList.add('on'));
+step('compare','compare','cCard','Side-by-side cards','Books, authors and genres line up with their star mix and nine measures. Bold marks the leader where higher is better.','<b>Remove</b> drops a column; <b>Open</b> goes to that book or author.');
+step('compare','compare','cAdd','Add a genre','Genre chips at the top add a whole genre as a column.','<b>Click</b> a chip. Books and authors are added from their own pages with <b>Add to compare</b>.');
+ch='Book page';
+step('book','overview','bCover','Book header','A generated cover in the genre colour, title, linked author, year, pages and genre chips. The file\'s own cover links are on another site the page can\'t load.','<b>Click</b> the author name or a genre chip to drill further.');
+step('book','overview','bMeta','Book measures','Average rating and ratings count, percentile within its primary genre, Bayesian score, polarisation, anomaly z and text-review rate. A z of 2 or more is flagged unusual.','A chart beside the histogram shows where the book sits among its genre.');
+step('book','overview','bBtns','Book buttons','Five actions sit above every book page.','<b>Back</b> returns to where you were. <b>Add to compare</b> queues it. <b>Add to liked books</b> feeds the recommender. <b>Show in network</b> centres the graph on it. <b>Author profile</b> opens the author.',()=>$('tray').classList.add('on'));
+step('book','overview','bSim','Similar books','Up to twelve linked books that are inside this file, as clickable cards.','<b>Click</b> one to hop from book to book.');
+ch='Data quality & about';
+step('quality','quality','dq','Missing values by field','How many works lack each field: 24% have no similar books inside the file, 19% no real cover, 15% no ISBN-10.','Use this before trusting a chart built on a sparse field.');
+step('quality','quality','dqg','Gaps by genre','The same gaps split by primary genre; darker red cells mean more missing. Non-fiction lacks similar books most often (72%).','Below it, notes on consistency checks such as star counts always summing to the total.');
+step('about','about','ab','About this data','Every derived metric is defined here: average rating, primary genre, polarisation, Bayesian score, percentile, anomaly z, quadrants, consistency, sweet spot, recommender score and keyboard shortcuts.','Point colleagues here when they ask how a number is worked out.');
+/* engine */
+const box=$('box'),scr=document.getElementById('scr'),card=$('card'),idx=$('idx');let k=0,play=true,t0=0,cur='',sc=1,tmr=[];const DUR=7000;const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;if(RM)play=false;
+function fit(){sc=box.clientWidth/1000;scr.style.transform=`scale(${sc})`;box.style.height=(640*sc)+'px'}
+new ResizeObserver(()=>{fit();place(false)}).observe(box);
+function rel(e){const a=e.getBoundingClientRect(),b=scr.getBoundingClientRect();return{x:(a.left-b.left)/sc,y:(a.top-b.top)/sc,w:a.width/sc,h:a.height/sc}}
+let last={x:500,y:320};
+function place(click){const s=C[k];const t=document.getElementById(s.at);const sp=$('spot'),cu=$('cur');if(!t||!sp)return;const b=rel(t);const pad=5;Object.assign(sp.style,{left:(b.x-pad)+'px',top:(b.y-pad)+'px',width:(b.w+pad*2)+'px',height:(b.h+pad*2)+'px'});const tx=b.x+Math.min(b.w/2,b.w-8),ty=b.y+Math.min(b.h/2,b.h-6);cu.style.left=tx+'px';cu.style.top=ty+'px';last={x:tx,y:ty};
+ if(click){tmr.push(setTimeout(()=>{if(!RM){const r2=document.createElement('div');r2.className='rip';r2.style.left=tx+'px';r2.style.top=ty+'px';scr.appendChild(r2);setTimeout(()=>r2.remove(),700)}if(s.fx){s.fx();if(!b.w)place(false)}},RM?0:850))}}
+function show(i){tmr.forEach(clearTimeout);tmr=[];k=(i+C.length)%C.length;const s=C[k];scr.className='scr';scr.innerHTML=shell(s.s,s.tab);if(s.s==='signals')cloud('top');const cu=$('cur');cu.style.transition='none';cu.style.left=last.x+'px';cu.style.top=last.y+'px';const sp=$('spot');sp.style.transition='none';void cu.offsetWidth;
+ const b=rel(document.getElementById(s.at));Object.assign(sp.style,{left:(b.x-5)+'px',top:(b.y-5)+'px',width:(b.w+10)+'px',height:(b.h+10)+'px',opacity:0});requestAnimationFrame(()=>{cu.style.transition='';sp.style.transition='';sp.style.opacity=1;place(true)});
+ const chs=[...new Set(C.map(c=>c.ch))];const ci=chs.indexOf(s.ch),inCh=C.filter(c=>c.ch===s.ch),pos=inCh.indexOf(s)+1;
+ card.innerHTML=`<div class="n">Step ${k+1} of ${C.length} · ${s.ch} ${pos} of ${inCh.length}</div><h2>${s.t}</h2><p>${s.what}</p><div class="how">${s.how}</div><div class="ctl"><button class="btn" id="pv">← Previous</button><button class="btn pri" id="pp">${play?'Pause':'Play tour'}</button><button class="btn" id="nx">Next →</button><select class="btn" id="jump" aria-label="Jump to chapter">${chs.map((c,j)=>`<option value="${j}" ${j===ci?'selected':''}>${c}</option>`).join('')}</select></div><div class="bar"><i id="pb"></i></div>`;
+ $('pv').onclick=()=>go(k-1);$('nx').onclick=()=>go(k+1);$('pp').onclick=()=>{play=!play;t0=performance.now();$('pp').textContent=play?'Pause':'Play tour'};$('jump').onchange=e=>go(C.findIndex(c=>c.ch===chs[+e.target.value]));
+ idx.innerHTML=chs.map((c,j)=>{const n=C.filter(x=>x.ch===c).length;return `<button class="ch" data-c="${j}" aria-current="${j===ci}">${c}<small>${n} step${n>1?'s':''}</small></button>`}).join('')}
+function go(i){show(i);t0=performance.now()}
+idx.onclick=e=>{const b=e.target.closest('.ch');if(b){const chs=[...new Set(C.map(c=>c.ch))];go(C.findIndex(c=>c.ch===chs[+b.dataset.c]))}};
+addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')go(k+1);else if(e.key==='ArrowLeft')go(k-1);else if(e.key===' '&&e.target===document.body){e.preventDefault();play=!play;t0=performance.now();const p=$('pp');if(p)p.textContent=play?'Pause':'Play tour'}});
+function loop(now){if(play){const p=Math.min(1,(now-t0)/DUR);const pb=$('pb');if(pb)pb.style.width=(p*100)+'%';if(p>=1)go(k+1)}requestAnimationFrame(loop)}
+fit();show(0);t0=performance.now();requestAnimationFrame(loop);
+window.__show=go;
+}
+</script>
+</body>
+</html>

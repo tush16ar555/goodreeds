@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goodreads Works Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE work: a newspaper graphics desk reading a library's catalogue
+   IDEA a publisher's catalogue: an indigo cloth spine band, a marigold ribbon marks what is selected
+   PICTURE each page leads with its main chart at full width; books get generated covers in their genre colour
+   COLOUR white paper, ink, indigo #23246b band, marigold #ffb400 ribbon, genre hues from a validated categorical set
+   TYPE Fraunces 600 for titles and big figures, Inter for everything read and operated
+   LAYOUT indigo band (title, tools, page tabs) over a filter strip; content in 1240px; two-column chart grids that stack under 760px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111218);--panel:light-dark(#f5f5f8,#191a22);--line:light-dark(#e2e2ea,#2d2e3a);--ink:light-dark(#15161c,#ececf2);--mut:light-dark(#5b5d6c,#a4a6b6);--band:light-dark(#23246b,#17184a);--band2:light-dark(#2f318a,#22246a);--acc:#ffb400;--sel:light-dark(#23246b,#a9abff);--grid:light-dark(#ececf2,#262733);
+--g0:light-dark(#8a8a96,#8d8d9a);--g1:light-dark(#ee7fac,#e24d8b);--g2:light-dark(#257de0,#338ced);--g3:light-dark(#ec4647,#eb6263);--g4:light-dark(#f2a600,#d28e05);--g5:light-dark(#008a17,#0aac23);--g6:light-dark(#00b894,#00a888);--g7:light-dark(#6a4ce2,#9887ef);--g8:light-dark(#f47230,#e76624);--g9:light-dark(#9a6b4f,#b88a6d);
+--st1:light-dark(#dc3c3d,#eb6263);--st2:light-dark(#f2a0a0,#9e4a4a);--st3:light-dark(#c9c9d2,#4a4b57);--st4:light-dark(#84b9f3,#2370cd);--st5:light-dark(#1757ac,#6aabf1);
+--q1:light-dark(#e6f0fd,#16233a);--q5:light-dark(#0e3d7e,#9dc8f7)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.02em;margin:0;line-height:1.08;text-wrap:balance}
+a{color:var(--sel)}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,3vw)}
+.band{background:var(--band);color:#fff}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-block:16px 10px}
+.top h1{font-size:clamp(24px,3vw,32px);margin-right:auto}
+.top h1 small{display:block;font:500 13px/1.4 Inter,sans-serif;letter-spacing:0;color:#c9cbf4;margin-top:4px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tb{background:var(--band2);border:1px solid #4b4ea8;color:#fff;border-radius:8px;min-height:40px;padding:6px 12px;cursor:pointer;white-space:nowrap}
+.tb:hover{background:#3a3ca0}
+.tb:focus-visible,.btn:focus-visible,.chip:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tb kbd{font:600 11px Inter;background:#ffffff22;border-radius:4px;padding:1px 5px;margin-left:6px}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tab{flex:none;background:none;border:0;color:#d4d5f6;padding:10px 13px 12px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;min-height:44px}
+.tab:hover{color:#fff}
+.tab[aria-current=page]{color:#fff;border-bottom-color:var(--acc);font-weight:600}
+.filters{background:var(--panel);border-bottom:1px solid var(--line)}
+.ftog{display:none}
+.frow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;padding-block:12px}
+.fld{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mut)}
+.fld>div{display:flex;gap:4px;align-items:center}
+.fld input,.fld select{background:var(--bg);border:1px solid var(--line);border-radius:7px;height:38px;padding:4px 8px;font-size:15px;color:var(--ink)}
+.fld input[type=number]{width:6.2em}
+.fld input.wide{width:14em}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:5px 11px;min-height:34px;cursor:pointer;font-size:13px;color:var(--ink)}
+.chip i{width:10px;height:10px;border-radius:50%;flex:none}
+.chip[aria-pressed=true]{border-color:var(--sel);box-shadow:inset 0 0 0 1px var(--sel);font-weight:600}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:8px;min-height:36px;padding:5px 12px;cursor:pointer;color:var(--ink);font-size:14px}
+.btn:hover{border-color:var(--sel)}
+.btn.pri{background:var(--band);color:#fff;border-color:var(--band)}
+.btn.sm{min-height:30px;padding:3px 9px;font-size:13px}
+.crumbs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:14px 4px;font-size:14px;color:var(--mut)}
+.crumbs b{color:var(--ink)}
+.fchip{display:inline-flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--acc) 22%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 60%,var(--bg));border-radius:6px;padding:2px 4px 2px 9px;font-size:13px;color:var(--ink)}
+.fchip button{border:0;background:none;cursor:pointer;font-size:16px;line-height:1;padding:2px 6px;color:var(--ink)}
+main{padding-bottom:64px}
+.page{display:none}
+.page.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.page.on{animation:none}}
+.ph{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin:14px 0 18px}
+.ph h2{font-size:clamp(26px,3.4vw,40px);max-width:24ch}
+.ph p{margin:6px 0 0;color:var(--mut);max-width:70ch}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr))}
+.grid3{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.card.span{grid-column:1/-1}
+.ch{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.ch h3{font-size:19px;max-width:40ch}
+.ch p{margin:3px 0 0;font-size:13px;color:var(--mut)}
+.ex{display:flex;gap:4px}
+.fig{position:relative;min-height:320px}
+.fig.tall{min-height:440px}
+.fig.short{min-height:220px}
+.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mut)}
+svg .lbl{paint-order:stroke;stroke:var(--bg);stroke-width:4px;fill:var(--ink)}
+.axis line,.axis path{stroke:var(--line)}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:12px 14px 8px;background:var(--panel)}
+.kpi .v{font:600 clamp(26px,3vw,34px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.02em;white-space:nowrap}
+.kpi .l{font-size:13px;color:var(--mut)}
+.kpi svg{width:100%;height:34px;display:block;margin-top:6px}
+.kpi .d{font-size:12px;color:var(--mut)}
+.story{background:var(--band);color:#fff;border-radius:12px;padding:18px 20px}
+.story h3{font-size:22px;margin-bottom:8px}
+.story ol{margin:0;padding-left:20px;display:grid;gap:8px}
+.story b{color:var(--acc)}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:minmax(7em,11em) minmax(0,1fr) 8.5em;gap:10px;align-items:center;font-size:14px;cursor:default}
+.row.click{cursor:pointer}
+.row.click:hover .bar{filter:brightness(1.1)}
+.row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .val{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:4.5em}
+.track{height:18px;background:var(--panel);border-radius:4px;display:flex;overflow:hidden}
+.bar{height:100%;border-radius:0 4px 4px 0;background:var(--g2)}
+.seg{height:100%;border-right:2px solid var(--bg)}
+.seg:last-child{border-right:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:13px;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover{background:var(--panel)}
+.scroll{overflow-x:auto}
+.seg-ctl{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg-ctl button{border:0;background:var(--bg);padding:6px 11px;min-height:34px;cursor:pointer;font-size:13px;color:var(--ink)}
+.seg-ctl button[aria-pressed=true]{background:var(--band);color:#fff}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:8px;font-size:13px;line-height:1.4;max-width:280px;opacity:0;transition:opacity .1s}
+.tip b{font-weight:600}
+.cover{width:100%;aspect-ratio:2/3;border-radius:4px 8px 8px 4px;display:block}
+.bookhead{display:grid;grid-template-columns:minmax(120px,210px) minmax(0,1fr);gap:24px;align-items:start}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px;margin:14px 0}
+.meta div{border-top:2px solid var(--line);padding-top:6px}
+.meta b{display:block;font:600 22px/1.1 Fraunces,Georgia,serif;white-space:nowrap}
+.meta span{font-size:13px;color:var(--mut)}
+.blist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.bk{display:grid;grid-template-columns:44px minmax(0,1fr);gap:9px;align-items:start;border:1px solid var(--line);border-radius:10px;padding:8px;cursor:pointer;background:var(--bg);text-align:left;color:var(--ink)}
+.bk:hover{border-color:var(--sel)}
+.bk .t{font-weight:600;font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bk .s{font-size:12px;color:var(--mut)}
+.note{font-size:13px;color:var(--mut)}
+.banner{border:1px dashed var(--line);border-radius:12px;padding:14px 16px;background:var(--panel);font-size:14px}
+.cloud{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;line-height:1.15;min-height:220px;align-content:flex-start}
+.cloud span{font-family:Fraunces,Georgia,serif;cursor:default}
+.empty{display:grid;place-items:center;text-align:center;color:var(--mut);min-height:200px;border:1px dashed var(--line);border-radius:10px;padding:20px}
+.skel{background:linear-gradient(90deg,var(--panel),var(--line),var(--panel));background-size:200% 100%;animation:sk 1.2s infinite linear;border-radius:12px}
+@keyframes sk{to{background-position:-200% 0}}
+.load{padding:60px 0;display:grid;gap:16px}
+.pal{position:fixed;inset:0;z-index:60;background:#0008;display:none;align-items:flex-start;justify-content:center;padding:10vh 16px}
+.pal.on{display:flex}
+.pal>div{width:min(640px,100%);background:var(--bg);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.pal input{width:100%;border:0;border-bottom:1px solid var(--line);padding:16px 18px;font-size:17px;background:var(--bg);color:var(--ink);outline:none}
+.pal ul{list-style:none;margin:0;padding:6px;max-height:50vh;overflow:auto}
+.pal li{padding:9px 12px;border-radius:8px;cursor:pointer;display:flex;gap:10px;justify-content:space-between}
+.pal li small{color:var(--mut);white-space:nowrap}
+.pal li[aria-selected=true]{background:var(--panel);box-shadow:inset 3px 0 0 var(--acc)}
+.present{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:55;background:var(--band);color:#fff;border-radius:99px;padding:8px 10px 8px 18px;display:none;gap:12px;align-items:center;font-size:14px;box-shadow:0 4px 18px #0004}
+.present.on{display:flex}
+.tray{position:fixed;right:16px;bottom:16px;z-index:54;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:none;gap:8px;align-items:center;font-size:13px;box-shadow:0 4px 18px #0002;max-width:calc(100vw - 32px);flex-wrap:wrap}
+.tray.on{display:flex}
+.cmpgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.cmp{border:1px solid var(--line);border-radius:12px;padding:14px}
+.cmp h3{font-size:18px;margin-bottom:4px}
+.cmp dl{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:10px 0 0;font-size:14px}
+.cmp dt{color:var(--mut)}
+.cmp dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.cmp dd.best{font-weight:700;color:var(--sel)}
+.slider{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.slider input[type=range]{flex:1;min-width:180px;accent-color:var(--band)}
+.mv{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:light-dark(#006c10,#3ccf5a)}.dn{color:var(--st1)}
+.pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sug{position:relative}
+.sug ul{position:absolute;z-index:20;top:100%;left:0;right:0;list-style:none;margin:2px 0 0;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:8px;max-height:260px;overflow:auto;display:none}
+.sug ul.on{display:block}
+.sug li{padding:7px 9px;border-radius:6px;cursor:pointer;font-size:14px}
+.sug li:hover{background:var(--panel)}
+dl.about{display:grid;grid-template-columns:minmax(9em,15em) minmax(0,1fr);gap:10px 18px;margin:0}
+dl.about dt{font-weight:600}
+dl.about dd{margin:0;color:var(--mut)}
+@media(max-width:760px){.bookhead{grid-template-columns:110px minmax(0,1fr);gap:14px}.row{grid-template-columns:minmax(6em,8em) minmax(0,1fr) 7.5em}dl.about{grid-template-columns:1fr}.fig.tall{min-height:380px}}
+@media(max-width:600px){.frow{display:none}body.fopen .frow{display:flex}.ftog{display:block!important;padding-block:10px}table{font-size:13px}th,td{padding:6px 4px}.tb .lbl2{display:none}.frow{gap:8px 10px}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap top">
+  <h1>Goodreads works dashboard<small id="sub">13,525 works from the uploaded Goodreads file</small></h1>
+  <div class="tools">
+   <button class="tb" id="bBack" title="Go back one view">← <span class="lbl2">Back</span></button>
+   <button class="tb" id="bPal" title="Search books, authors, genres and pages">Search <kbd>Ctrl K</kbd></button>
+   <button class="tb" id="bShare" title="Copy a link code for this exact view">Share view</button>
+   <button class="tb" id="bPresent" title="Auto-tour every page">Present</button>
+   <button class="tb" id="bTheme" title="Switch light or dark">Theme</button>
+  </div>
+ </div>
+ <nav class="wrap tabs" id="tabs" aria-label="Pages"></nav>
+</header>
+<section class="filters" aria-label="Global filters"><div class="wrap ftog"><button class="btn" id="fTog" aria-expanded="false">Show filters</button></div>
+ <div class="wrap frow" id="fbar">
+  <div class="fld"><label for="fy0">Published</label><div><input type="number" id="fy0" min="1900" max="2021" step="1"> to <input type="number" id="fy1" min="1900" max="2021" step="1"></div></div>
+  <div class="fld"><span>Genres <select id="fgm" aria-label="Genre match" style="height:26px;font-size:12px;padding:0 4px"><option value="0">match any</option><option value="1">match all</option></select></span><div class="chips" id="fg"></div></div>
+  <div class="fld"><label for="fa">Author</label><div><input id="fa" class="wide" list="alist" placeholder="Any author"><datalist id="alist"></datalist></div></div>
+  <div class="fld"><label for="fr0">Avg rating</label><div><input type="number" id="fr0" min="1" max="5" step="0.1"> to <input type="number" id="fr1" min="1" max="5" step="0.1"></div></div>
+  <div class="fld"><label for="fp0">Pages</label><div><input type="number" id="fp0" min="0" max="1000" step="25"> to <input type="number" id="fp1" min="0" max="1000" step="25"></div></div>
+  <div class="fld"><label for="fc">Min ratings</label><div><select id="fc"><option value="0">Any</option><option value="1000">1,000+</option><option value="10000">10,000+</option><option value="100000">100,000+</option><option value="1000000">1M+</option></select></div></div>
+  <button class="btn" id="fReset">Reset filters</button>
+ </div>
+</section>
+<main class="wrap">
+ <div class="crumbs" id="crumbs"></div>
+ <div id="loading" class="load"><p id="loadmsg">Loading the catalogue…</p><div class="skel" style="height:120px"></div><div class="skel" style="height:340px"></div></div>
+ <div id="pages"></div>
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+<div class="pal" id="pal" role="dialog" aria-label="Search"><div><input id="palIn" placeholder="Jump to a book, author, genre or page" autocomplete="off"><ul id="palList" role="listbox"></ul></div></div>
+<div class="present" id="presentBar"><span id="presentTxt"></span><button class="tb" id="presentStop">Stop</button></div>
+<div class="tray" id="tray"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+window.onerror=(m,s,l)=>{const e=document.getElementById('loadmsg');if(e)e.textContent='Something went wrong: '+m+' (line '+l+')';document.body.dataset.err=m+' @'+l};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f0=d3.format(','),f2=d3.format('.2f'),pct=d3.format('.0%'),pct1=d3.format('.1%');
+const fk=n=>n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e4?Math.round(n/1e3)+'k':f0(Math.round(n));
+const GN=['General fiction','Romance','Fantasy & paranormal','Mystery, thriller & crime','Young adult','History & biography','Children','Comics & graphic','Non-fiction','Poetry'];
+const GS=['Fiction','Romance','Fantasy','Mystery','Young adult','History','Children','Comics','Non-fiction','Poetry'];
+const gc=i=>`var(--g${i})`;
+const PAGES=[['overview','Overview'],['ratings','Ratings'],['genres','Genres'],['authors','Authors'],['network','Book network'],['time','Time & length'],['signals','Reader signals'],['next','Find my next book'],['compare','Compare'],['quality','Data quality'],['about','About this data']];
+const YMIN=1900,YMAX=2021,PMAX=1000;
+const DEF={y0:YMIN,y1:YMAX,g:0,m:0,a:-1,r0:1,r1:5,p0:0,p1:PMAX,c:0};
+let F={...DEF},page='overview',bookSel=-1,D,N,T,A,Y,P,G,PG,S,RC,AV,POL,SD,TR,RV,Q,SIM,AUTH,DESC=null,idx=[],Cmean,gStats=[],pctl,zsc;
+let cmp=[],liked=[],netCenter=-1,bayesM=5000,stack=[],cloudBand=4,streamMode='count',tmSize='ratings',authSort='volume',authSel=-1,downloads=null;
+const tip=$('#tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;const r=tip.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;tip.style.left=Math.max(8,x)+'px';tip.style.top=Math.max(8,y)+'px'}
+function hideTip(){tip.style.opacity=0}
+function css(v){return getComputedStyle(document.body).getPropertyValue(v).trim()}
+function resolved(v){const t=document.createElement('i');t.style.color=`var(${v})`;document.body.appendChild(t);const c=getComputedStyle(t).color;t.remove();return c}
+
+/* ---------- data ---------- */
+async function getJSON(url,onp){const r=await fetch(url);if(!r.ok)throw new Error(url+' '+r.status);const rd=r.body.getReader();let got=0,ch=[];for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;onp&&onp(got)}const b=new Uint8Array(got);let o=0;for(const c of ch){b.set(c,o);o+=c.length}return JSON.parse(new TextDecoder().decode(b))}
+async function boot(){
+ D=await getJSON('data.json',g=>$('#loadmsg').textContent=`Loading the catalogue… ${(g/1048576).toFixed(1)} MB received`);
+ const b=D.books;N=D.n;T=b.t;A=b.a;Y=b.y;P=b.p;G=b.g;PG=b.pg;Q=b.q;SIM=b.sim;AUTH=D.authors;RV=b.rv;TR=b.tr;
+ S=[b.s1,b.s2,b.s3,b.s4,b.s5];RC=new Float64Array(N);AV=new Float64Array(N);POL=new Float64Array(N);SD=new Float64Array(N);
+ for(let i=0;i<N;i++){let n=0,s=0,s2=0;for(let k=0;k<5;k++){const c=S[k][i];n+=c;s+=c*(k+1);s2+=c*(k+1)**2}RC[i]=n;AV[i]=s/n;POL[i]=(S[0][i]+S[4][i])/n;SD[i]=Math.sqrt(Math.max(0,s2/n-AV[i]**2))}
+ Cmean=d3.mean(AV);
+ for(let g=0;g<10;g++){const v=[];for(let i=0;i<N;i++)if(PG[i]===g)v.push(AV[i]);v.sort(d3.ascending);gStats[g]={n:v.length,mean:d3.mean(v)||0,sd:d3.deviation(v)||1,sorted:v}}
+ pctl=new Float64Array(N);zsc=new Float64Array(N);
+ for(let i=0;i<N;i++){const s=gStats[PG[i]];pctl[i]=d3.bisectRight(s.sorted,AV[i])/s.n;zsc[i]=(AV[i]-s.mean)/s.sd}
+ $('#alist').innerHTML=AUTH.map(a=>`<option value="${esc(a)}">`).join('');
+ try{const s=JSON.parse(localStorage.getItem('gr-dash')||'{}');if(s.liked)liked=s.liked.filter(i=>i<N);if(s.cmp)cmp=s.cmp;if(s.m)bayesM=s.m}catch(e){}
+ if(!liked.length){liked=topBy(i=>RC[i],3,[...Array(N).keys()].filter(i=>PG[i]===2))}
+ buildShell();$('#loading').remove();
+ if(!fromHash())go('overview',false);
+ getJSON('desc.json').then(d=>{DESC=d;if(page==='book')render()}).catch(()=>{DESC=[]});
+ claudeCaps();
+}
+async function claudeCaps(){try{downloads=window.claude?.use?await window.claude.use('downloads'):null}catch(e){downloads=null}}
+function save(){try{localStorage.setItem('gr-dash',JSON.stringify({liked,cmp,m:bayesM}))}catch(e){}}
+function topBy(fn,k,arr=idx){return arr.slice().sort((a,b)=>fn(b)-fn(a)).slice(0,k)}
+
+/* ---------- filters & state ---------- */
+function pass(i,f=F){
+ if(f.y0>YMIN||f.y1<YMAX){const y=Y[i];if(y==null)return false;if(f.y0>YMIN&&y<f.y0)return false;if(f.y1<YMAX&&y>f.y1)return false}
+ if(f.g){if(f.m?(G[i]&f.g)!==f.g:!(G[i]&f.g))return false}
+ if(f.a>=0&&A[i]!==f.a)return false;
+ if(AV[i]<f.r0-1e-9||AV[i]>f.r1+1e-9)return false;
+ if(f.p0>0||f.p1<PMAX){const p=P[i];if(p==null)return false;if(p<f.p0)return false;if(f.p1<PMAX&&p>f.p1)return false}
+ if(RC[i]<f.c)return false;return true}
+function applyFilter(){idx=[];for(let i=0;i<N;i++)if(pass(i))idx.push(i)}
+function enc(){const t=[];if(F.y0>YMIN||F.y1<YMAX)t.push('y'+F.y0+'x'+F.y1);if(F.g)t.push('g'+F.g);if(F.m)t.push('m1');if(F.a>=0)t.push('a'+F.a);if(F.r0>1||F.r1<5)t.push('r'+Math.round(F.r0*100)+'x'+Math.round(F.r1*100));if(F.p0>0||F.p1<PMAX)t.push('p'+F.p0+'x'+F.p1);if(F.c)t.push('c'+F.c);
+ const base=page==='book'?'book-'+D.books.id[bookSel]:page==='authors'&&authSel>=0?'authors-'+authSel:page==='network'&&netCenter>=0?'network-'+D.books.id[netCenter]:page;return base+(t.length?'--'+t.join('-'):'')}
+const IDX=new Map();
+function fromHash(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return false;const[base,st]=h.split('--');const f={...DEF};
+ if(st)for(const t of st.split('-')){const k=t[0],v=t.slice(1).split('x').map(Number);if(v.some(isNaN))continue;
+  if(k==='y'){f.y0=v[0];f.y1=v[1]}else if(k==='g')f.g=v[0];else if(k==='m')f.m=1;else if(k==='a')f.a=v[0];else if(k==='r'){f.r0=v[0]/100;f.r1=v[1]/100}else if(k==='p'){f.p0=v[0];f.p1=v[1]}else if(k==='c')f.c=v[0]}
+ F=f;const m=base.match(/^(book|authors|network)-(\d+)$/);
+ if(m){if(m[1]==='authors'){authSel=+m[2];go('authors',false)}else{if(!IDX.size)D.books.id.forEach((x,i)=>IDX.set(x,i));const bi=IDX.get(+m[2]);if(bi==null){go('overview',false);return true}if(m[1]==='book')openBook(bi,false);else{netCenter=bi;go('network',false)}}}
+ else go(PAGES.some(p=>p[0]===base)?base:'overview',false);return true}
+let lastHash='';
+function commit(push=true){const h=enc();if(push&&lastHash&&lastHash!==h)stack.push(lastHash);lastHash=h;if(location.hash.slice(1)!==h){try{history.replaceState(null,'','#'+h)}catch(e){location.hash=h}}}
+addEventListener('hashchange',()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&h!==lastHash){fromHash()}});
+function setF(patch){Object.assign(F,patch);syncBar();applyFilter();render();commit()}
+function go(p,push=true){stopPresentIfManual(push);page=p;$$('.tab').forEach(t=>t.setAttribute('aria-current',t.dataset.p===p||(p==='book'&&false)?'page':'false'));$$('.page').forEach(s=>s.classList.toggle('on',s.id==='pg-'+p));syncBar();applyFilter();render();commit(push);if(push)scrollTo({top:0,behavior:'smooth'})}
+function openBook(i,push=true){bookSel=i;go('book',push)}
+window.__go=go;
+
+/* ---------- shell ---------- */
+function buildShell(){
+ $('#sub').textContent=`${f0(N)} works by ${f0(AUTH.length)} authors, from the uploaded Goodreads file`;
+ $('#tabs').innerHTML=PAGES.map(([k,l])=>`<button class="tab" data-p="${k}">${l}</button>`).join('');
+ $('#tabs').onclick=e=>{const b=e.target.closest('.tab');if(b){if(b.dataset.p==='authors')authSel=-1;go(b.dataset.p)}};
+ $('#fg').innerHTML=GS.map((g,i)=>`<button class="chip" data-g="${i}" aria-pressed="false"><i style="background:${gc(i)}"></i>${g}</button>`).join('');
+ $('#fg').onclick=e=>{const b=e.target.closest('.chip');if(b)setF({g:F.g^(1<<+b.dataset.g)})};
+ const num=(id,k,lo,hi)=>{$(id).onchange=e=>{let v=+e.target.value;if(isNaN(v))return;v=Math.max(lo,Math.min(hi,v));setF({[k]:v})}};
+ num('#fy0','y0',YMIN,YMAX);num('#fy1','y1',YMIN,YMAX);num('#fr0','r0',1,5);num('#fr1','r1',1,5);num('#fp0','p0',0,PMAX);num('#fp1','p1',0,PMAX);
+ $('#fgm').onchange=e=>setF({m:+e.target.value});$('#fc').onchange=e=>setF({c:+e.target.value});
+ $('#fa').onchange=e=>{const v=e.target.value.trim();if(!v)return setF({a:-1});const i=AUTH.indexOf(v);if(i>=0)setF({a:i})};
+ $('#fReset').onclick=()=>setF({...DEF});$('#fTog').onclick=()=>{const o=document.body.classList.toggle('fopen');$('#fTog').setAttribute('aria-expanded',o);syncBar()};
+ $('#pages').innerHTML=PAGES.map(([k])=>`<section class="page" id="pg-${k}"></section>`).join('')+'<section class="page" id="pg-book"></section>';
+ $('#bBack').onclick=back;$('#bPal').onclick=openPal;$('#bPresent').onclick=togglePresent;$('#presentStop').onclick=togglePresent;
+ $('#bTheme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=dark?'light':'dark';render()};
+ $('#bShare').onclick=async()=>{const h='#'+enc();let ok=false;try{await navigator.clipboard.writeText(location.href.split('#')[0]+h);ok=true}catch(e){}flash($('#bShare'),ok?'Link copied':'Link: '+h)};
+ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPal()}else if(e.key==='Escape'){closePal();if(presentT)togglePresent()}});
+ document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,v=t.dataset.v;
+  if(a==='book')openBook(+v);else if(a==='author'){authSel=+v;go('authors')}else if(a==='genre')setF({g:F.g^(1<<+v)});else if(a==='net'){netCenter=+v;go('network')}
+  else if(a==='cmp')addCmp(t.dataset.k,+v);else if(a==='like')toggleLike(+v);else if(a==='csv')exportCSV(v);else if(a==='png')exportPNG(v);else if(a==='go')go(v)
+  else if(a==='clr'){const p={};p[v]=DEF[v];if(v==='y')Object.assign(p,{y0:YMIN,y1:YMAX});if(v==='r')Object.assign(p,{r0:1,r1:5});if(v==='p')Object.assign(p,{p0:0,p1:PMAX});setF(p)}});
+ 
+}
+function flash(el,t){const o=el.textContent;el.textContent=t;setTimeout(()=>el.textContent=o,2200)}
+function back(){const h=stack.pop();if(!h)return flash($('#bBack'),'Start');lastHash=h;try{history.replaceState(null,'','#'+h)}catch(e){location.hash=h}fromHashNoPush(h)}
+function fromHashNoPush(h){const keep=stack.slice();fromHash();stack=keep;lastHash=enc()}
+function syncBar(){
+ $('#fy0').value=F.y0;$('#fy1').value=F.y1;$('#fr0').value=F.r0.toFixed(1);$('#fr1').value=F.r1.toFixed(1);$('#fp0').value=F.p0;$('#fp1').value=F.p1;$('#fc').value=F.c;$('#fgm').value=F.m;$('#fa').value=F.a>=0?AUTH[F.a]:'';
+ $$('#fg .chip').forEach(c=>c.setAttribute('aria-pressed',!!(F.g&(1<<+c.dataset.g))));{const n=enc().split('--')[1];const k=n?n.split('-').length:0;$('#fTog').textContent=(document.body.classList.contains('fopen')?'Hide filters':'Show filters')+(k?` (${k} active)`:'')}
+ const lbl=Object.fromEntries(PAGES);let cr=`<span>Catalogue</span> › <b>${page==='book'?'Book: '+esc(T[bookSel]):page==='authors'&&authSel>=0?'Authors › '+esc(AUTH[authSel]):lbl[page]}</b>`;
+ const ch=[];if(F.y0>YMIN||F.y1<YMAX)ch.push(['y',`${F.y0>YMIN?F.y0:'any'} to ${F.y1}`]);if(F.g)ch.push(['g',GS.filter((_,i)=>F.g&(1<<i)).join(F.m?' + ':' or ')]);if(F.a>=0)ch.push(['a',AUTH[F.a]]);if(F.r0>1||F.r1<5)ch.push(['r',`${F.r0.toFixed(2)} to ${F.r1.toFixed(2)} stars`]);if(F.p0>0||F.p1<PMAX)ch.push(['p',`${F.p0} to ${F.p1<PMAX?F.p1:'any'} pages`]);if(F.c)ch.push(['c',fk(F.c)+'+ ratings']);
+ $('#crumbs').innerHTML=cr+(ch.length?' <span>· filtered by</span> '+ch.map(([k,t])=>`<span class="fchip">${esc(t)}<button data-act="clr" data-v="${k}" aria-label="Clear ${k} filter">×</button></span>`).join(''):'')+`<span style="margin-left:auto">${f0(idx.length||0)} of ${f0(N)} works</span>`}
+
+/* ---------- chart helpers ---------- */
+const CARDS={};const DRAW={};
+function card(id,title,sub,body,opts={}){CARDS[id]=opts;return `<div class="card ${opts.span?'span':''}" id="c-${id}"><div class="ch"><div><h3>${title}</h3>${sub?`<p>${sub}</p>`:''}</div><div class="ex">${opts.ctl||''}${opts.csv?`<button class="btn sm" data-act="csv" data-v="${id}">CSV</button>`:''}${opts.png?`<button class="btn sm" data-act="png" data-v="${id}">PNG</button>`:''}</div></div>${body}</div>`}
+function fig(id,cls=''){return `<div class="fig ${cls}" id="f-${id}"></div>`}
+function svgIn(id){const el=$('#f-'+id);if(!el)return null;el.innerHTML='<svg></svg>';const s=el.querySelector('svg');return{el,s:d3.select(s),W:el.clientWidth,H:el.clientHeight}}
+function drawAll(){for(const k in DRAW)try{DRAW[k]()}catch(e){console.error(k,e)}}
+const ROS=[];function regDraw(id,fn){DRAW[id]=fn;fn();const el=$('#f-'+id);if(!el)return;let w=el.clientWidth,t;const ro=new ResizeObserver(()=>{if(el.clientWidth===w)return;w=el.clientWidth;clearTimeout(t);t=setTimeout(()=>{if(DRAW[id]===fn)fn()},80)});ro.observe(el);ROS.push(ro)}
+function emptyFig(id,msg='No works match these filters. Clear a filter above to see this chart.'){const el=$('#f-'+id);if(el)el.innerHTML=`<div class="empty" style="position:absolute;inset:0">${msg}</div>`}
+function axes(g,x,y,W,H,m,opt={}){const nx=W<520?4:8;g.append('g').attr('class','axis').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(opt.xt||nx,opt.xf).tickSizeOuter(0));const ya=g.append('g').attr('class','axis').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(opt.yt||5,opt.yf).tickSize(-(W-m.l-m.r)).tickSizeOuter(0));ya.selectAll('.tick line').attr('stroke','var(--grid)');ya.select('.domain').remove();if(opt.xl)g.append('text').attr('class','lbl').attr('x',W-m.r).attr('y',H-m.b-6).attr('text-anchor','end').text(opt.xl);if(opt.yl)g.append('text').attr('x',m.l).attr('y',12).text(opt.yl)}
+function rowBars(items,{max,min=0,color,fmt=f0,act,click}={}){const mx=max||d3.max(items,d=>d.v)||1;return `<div class="rows">${items.map(d=>`<div class="row ${act?'click':''}" ${act?`data-act="${act}" data-v="${d.k}"`:''} title="${esc(d.n)}: ${esc(fmt(d.v))}"><span class="nm">${esc(d.n)}</span><span class="track"><span class="bar" style="width:${Math.max(.5,(d.v-min)/(mx-min)*100)}%;background:${d.c||color||'var(--g2)'}"></span></span><span class="val">${esc(fmt(d.v))}</span></div>`).join('')}</div>`}
+function cover(i,w=210){const g=PG[i],t=T[i],a=AUTH[A[i]];const words=t.split(/\s+/);const lines=[];let cur='';for(const x of words){if((cur+' '+x).trim().length>14&&cur){lines.push(cur);cur=x}else cur=(cur+' '+x).trim()}if(cur)lines.push(cur);const L=lines.slice(0,5);const fs=L.length>3?17:21;
+ return `<svg class="cover" viewBox="0 0 200 300" role="img" aria-label="Generated cover for ${esc(t)}"><rect width="200" height="300" fill="${gc(g)}"/><rect width="14" height="300" fill="#0003"/><rect x="14" width="2" height="300" fill="#fff3"/><rect x="30" y="34" width="150" height="2" fill="#fff9"/>${L.map((l,k)=>`<text x="30" y="${74+k*(fs+5)}" style="font:600 ${fs}px Fraunces,Georgia,serif;fill:#fff;stroke:none">${esc(l)}</text>`).join('')}<rect x="30" y="246" width="40" height="2" fill="#fff9"/><text x="30" y="270" style="font:500 12px Inter,sans-serif;fill:#fff;stroke:none">${esc(a.length>24?a.slice(0,23)+'…':a)}</text><path d="M160 0h16v40l-8-7-8 7z" fill="var(--acc)"/></svg>`}
+function bk(i){return `<button class="bk" data-act="book" data-v="${i}"><span>${cover(i)}</span><span><span class="t">${esc(T[i])}</span><span class="s">${esc(AUTH[A[i]])}<br>${AV[i].toFixed(2)} ★ · ${fk(RC[i])}</span></span></button>`}
+function starRows(set){const s=[0,0,0,0,0];for(const i of set)for(let k=0;k<5;k++)s[k]+=S[k][i];const n=d3.sum(s)||1;return s.map((v,k)=>({k,v,p:v/n})).reverse()}
+function stackBar(parts){return `<span class="track">${parts.map(p=>`<span class="seg" style="width:${p.p*100}%;background:var(--st${p.k+1})" title="${p.k+1} star: ${pct1(p.p)}"></span>`).join('')}</span>`}
+const starLegend=`<div class="legend">${[5,4,3,2,1].map(k=>`<span><i style="background:var(--st${k})"></i>${k} star</span>`).join('')}</div>`;
+function decades(set){const m=new Map();for(const i of set){const y=Y[i];if(y==null||y<1950)continue;const d=Math.floor(y/10)*10;if(!m.has(d))m.set(d,[]);m.get(d).push(i)}return d3.range(1950,2030,10).map(d=>[d,m.get(d)||[]])}
+function spark(vals){const W=200,H=34;const v=vals.map(x=>isFinite(x)?x:0);const x=d3.scaleLinear([0,v.length-1],[2,W-2]),y=d3.scaleLinear(d3.extent(v).map((e,i)=>e),[H-3,3]);if(d3.min(v)===d3.max(v))y.domain([d3.min(v)-1,d3.max(v)+1]);const l=d3.line((d,i)=>x(i),d=>y(d));return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${l(v)}" fill="none" stroke="var(--g2)" stroke-width="2" vector-effect="non-scaling-stroke"/><circle cx="${x(v.length-1)}" cy="${y(v.at(-1))}" r="3" fill="var(--acc)"/></svg>`}
+function wavg(set){let s=0,n=0;for(const i of set){s+=AV[i]*RC[i];n+=RC[i]}return n?s/n:NaN}
+const bayes=i=>(RC[i]*AV[i]+bayesM*Cmean)/(RC[i]+bayesM);
+function median(a){return d3.median(a)}
+
+/* ---------- render ---------- */
+function render(){for(const k in DRAW)delete DRAW[k];while(ROS.length)ROS.pop().disconnect();const fn=R[page];const el=$('#pg-'+page);if(!el||!fn)return;el.innerHTML=fn();syncBar();(AFTER[page]||(()=>{}))();renderTray()}
+const R={},AFTER={};
+const head=(h,p,right='')=>`<div class="ph"><div><h2>${h}</h2>${p?`<p>${p}</p>`:''}</div>${right}</div>`;
+const nores=()=>`<div class="empty">No works match these filters.<br><button class="btn" style="margin-top:10px" onclick="document.getElementById('fReset').click()">Reset filters</button></div>`;
+
+/* Overview */
+R.overview=()=>{if(!idx.length)return head('Overview','')+nores();
+ const dec=decades(idx);const auth=new Set(idx.map(i=>A[i]));const rs=d3.sum(idx,i=>RC[i]),rv=d3.sum(idx,i=>RV[i]),tr=d3.sum(idx,i=>TR[i]);
+ const K=[['Works',f0(idx.length),dec.map(d=>d[1].length),'works per decade'],['Authors',f0(auth.size),dec.map(d=>new Set(d[1].map(i=>A[i])).size),'authors per decade'],['Ratings',fk(rs),dec.map(d=>d3.sum(d[1],i=>RC[i])),'ratings per decade'],['Reviews',fk(rv),dec.map(d=>d3.sum(d[1],i=>RV[i])),'Goodreads review count'],['Avg rating',wavg(idx).toFixed(2)+' ★',dec.map(d=>wavg(d[1])),'rating-weighted, by decade'],['Text-review rate',pct1(tr/rs),dec.map(d=>d3.sum(d[1],i=>TR[i])/(d3.sum(d[1],i=>RC[i])||1)),'written reviews per rating']];
+ const top=topBy(i=>RC[i],8);
+ return head(storyTitle(),'Every chart on every page follows the filter strip above. Brush the timeline to narrow the years; click a genre, author or book anywhere to drill in.')+
+ `<div class="kpis">${K.map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div>${spark(k[2])}<div class="d">${k[3]}, 1950s to 2020s</div></div>`).join('')}</div><div style="height:16px"></div>
+ <div class="grid">${card('ovtime','Works by first publication year, stacked by primary genre','Drag across the chart to filter the year range on every page.',fig('ovtime','tall'),{csv:1,png:1,span:1})}
+ <div class="story"><h3>Story of the dataset</h3><ol>${insights().map(s=>`<li>${s}</li>`).join('')}</ol></div>
+ ${card('ovtop','Most-rated works in view','Click a book to open its detail page.',`<div class="blist">${top.map(bk).join('')}</div>`,{csv:1})}</div>`};
+function storyTitle(){const g=d3.rollups(idx,v=>v.length,i=>PG[i]).sort((a,b)=>b[1]-a[1])[0];const peak=d3.rollups(idx.filter(i=>Y[i]!=null),v=>v.length,i=>Y[i]).sort((a,b)=>b[1]-a[1])[0];return `${pct(g[1]/idx.length)} of works in view are ${GS[g[0]].toLowerCase()} first, and output peaked in ${peak?peak[0]:'—'}`}
+function insights(){const out=[];const n=idx.length;
+ const gm=d3.rollups(idx,v=>({n:v.length,a:d3.mean(v,i=>AV[i])}),i=>PG[i]).filter(d=>d[1].n>=30).sort((a,b)=>b[1].a-a[1].a);
+ if(gm.length>1)out.push(`<b>${esc(GS[gm[0][0]])}</b> is the best-rated primary genre here at <b>${gm[0][1].a.toFixed(2)}</b> on average; <b>${esc(GS[gm.at(-1)[0]])}</b> trails at <b>${gm.at(-1)[1].a.toFixed(2)}</b>.`);
+ const conc=topBy(i=>RC[i],Math.max(1,Math.round(n*.01)));const share=d3.sum(conc,i=>RC[i])/d3.sum(idx,i=>RC[i]);out.push(`Attention is concentrated: the top 1% of works (${f0(conc.length)}) collect <b>${pct(share)}</b> of all ratings.`);
+ const lo=idx.filter(i=>P[i]!=null&&P[i]<250),hi=idx.filter(i=>P[i]!=null&&P[i]>500);if(lo.length>20&&hi.length>20){const a=d3.mean(hi,i=>AV[i]),b=d3.mean(lo,i=>AV[i]);out.push(`Long books rate ${a>b?'higher':'lower'}: works over 500 pages average <b>${a.toFixed(2)}</b> against <b>${b.toFixed(2)}</b> for those under 250.`)}
+ const pol=idx.filter(i=>RC[i]>=10000).sort((a,b)=>POL[b]-POL[a])[0];if(pol!=null)out.push(`Most polarising work with 10k+ ratings: <b>${esc(T[pol])}</b>, with ${pct(POL[pol])} of its ratings at 1 or 5 stars.`);
+ const au=d3.rollups(idx,v=>d3.sum(v,i=>RC[i]),i=>A[i]).sort((a,b)=>b[1]-a[1])[0];if(au)out.push(`<b>${esc(AUTH[au[0]])}</b> draws the most ratings in view: <b>${fk(au[1])}</b>.`);
+ return out.slice(0,5)}
+AFTER.overview=()=>{if(!idx.length)return;regDraw('ovtime',()=>{const o=svgIn('ovtime');if(!o)return;const{s,W,H}=o,m={l:44,r:12,t:16,b:28};
+ const yrs=d3.range(1950,2022);const by=new Map(yrs.map(y=>[y,new Array(10).fill(0)]));let pre=0;for(const i of idx){const y=Y[i];if(y==null)continue;if(y<1950){pre++;continue}by.get(y)[PG[i]]++}
+ const rows=yrs.map(y=>{const o={year:y};by.get(y).forEach((v,g)=>o[g]=v);return o});const keys=[2,1,3,4,5,8,7,6,9,0];
+ const st=d3.stack().keys(keys)(rows);const x=d3.scaleLinear([1950,2021],[m.l,W-m.r]),y=d3.scaleLinear([0,d3.max(st.at(-1),d=>d[1])||1],[H-m.b,m.t]).nice();
+ axes(s,x,y,W,H,m,{xf:'d',yl:'works per year'});
+ s.append('g').selectAll('path').data(st).join('path').attr('fill',d=>gc(d.key)).attr('d',d3.area().x(d=>x(d.data.year)).y0(d=>y(d[0])).y1(d=>y(d[1])).curve(d3.curveMonotoneX)).on('mousemove',(e,d)=>{const yr=Math.round(x.invert(d3.pointer(e)[0]));const r=rows.find(r=>r.year===yr);showTip(e,`<b>${yr}</b><br>${esc(GN[d.key])}: ${r?f0(r[d.key]):0}<br>All genres: ${r?f0(keys.reduce((s,k)=>s+r[k],0)):0}`)}).on('mouseleave',hideTip);
+ if(pre)s.append('text').attr('x',m.l+6).attr('y',m.t+12).text(`${f0(pre)} works before 1950 not shown`);
+ const br=d3.brushX().extent([[m.l,m.t],[W-m.r,H-m.b]]).on('end',e=>{if(!e.selection)return;const[a,b]=e.selection.map(v=>Math.round(x.invert(v)));if(b-a>=1)setF({y0:Math.max(YMIN,a),y1:Math.min(YMAX,b)})});
+ s.append('g').call(br).select('.overlay').style('cursor','crosshair');
+ const lg=$('#f-ovtime');const L=document.createElement('div');L.className='legend';L.style.cssText='position:absolute;left:52px;right:12px;top:-2px;pointer-events:none';});
+ CARDS.ovtime.rows=()=>{const r=[];for(const i of idx)if(Y[i]!=null)r.push({year:Y[i],genre:GN[PG[i]]});return d3.rollups(r,v=>v.length,d=>d.year,d=>d.genre).flatMap(([y,g])=>g.map(([gg,n])=>({year:y,primary_genre:gg,works:n})))};
+ CARDS.ovtop.rows=()=>topBy(i=>RC[i],8).map(rowOf);
+ const c=$('#c-ovtime .ch');c.insertAdjacentHTML('afterend',`<div class="legend">${[2,1,3,4,5,8,7,6,9,0].map(g=>`<span><i style="background:${gc(g)}"></i>${GS[g]}</span>`).join('')}</div>`)};
+const rowOf=i=>({work_id:D.books.id[i],title:T[i],author:AUTH[A[i]],year:Y[i],pages:P[i],primary_genre:GN[PG[i]],ratings:RC[i],avg_rating:+AV[i].toFixed(3),polarization:+POL[i].toFixed(3),bayesian:+bayes(i).toFixed(3),genre_percentile:+pctl[i].toFixed(3)});
+
+/* Ratings */
+R.ratings=()=>{if(!idx.length)return head('Ratings deep dive','')+nores();
+ const byG=d3.range(10).map(g=>({g,set:idx.filter(i=>PG[i]===g)})).filter(d=>d.set.length);
+ const all=starRows(idx);const fives=all.find(d=>d.k===4).p;
+ const pool=idx.filter(i=>RC[i]>=100);const raw=pool.slice().sort((a,b)=>AV[b]-AV[a]);const rawRank=new Map(raw.map((i,k)=>[i,k+1]));
+ const top=pool.slice().sort((a,b)=>bayes(b)-bayes(a)).slice(0,12);
+ const an=idx.filter(i=>RC[i]>=5000&&gStats[PG[i]].n>=30).sort((a,b)=>Math.abs(zsc[b])-Math.abs(zsc[a])).slice(0,10);
+ return head(`${pct(fives)} of all ratings in view are 5 stars; only ${pct(all.find(d=>d.k===0).p)} are 1 star`,'Ratings skew generous. The quadrant chart separates hidden gems from crowd favourites; the Bayesian slider shows how much a ranking depends on how many people rated.')+
+ `<div class="grid">${card('qd','Rating against popularity, in four quadrants','Lines sit at the medians of the works in view. Hover a dot for its book; click to open it.',fig('qd','tall'),{csv:1,png:1,span:1})}
+ ${card('stars','Star mix by primary genre','Each bar is 100% of that genre\'s ratings. Click a genre to filter.',starLegend+`<div class="rows">${[{g:-1,set:idx}].concat(byG).map(d=>`<div class="row ${d.g>=0?'click':''}" ${d.g>=0?`data-act="genre" data-v="${d.g}"`:''}><span class="nm">${d.g<0?'<b>All in view</b>':esc(GS[d.g])}</span>${stackBar(starRows(d.set).slice().reverse())}<span class="val">${pct(starRows(d.set)[0].p)} ★5</span></div>`).join('')}</div>`,{csv:1})}
+ ${card('hist','Distribution of average ratings','Drag across bars to set the rating band filter.',fig('hist'),{csv:1,png:1})}
+ ${card('pol','Polarisation: share of ratings at 1 or 5 stars','Higher means readers split to the extremes. Works with 1,000+ ratings.',fig('pol','short'),{csv:1,png:1})}
+ ${card('bayes','What-if: a Bayesian "true quality" ranking',`Each work's average is pulled toward the catalogue mean (${Cmean.toFixed(2)}) by m phantom ratings. Arrows compare with the raw-average rank.`,`<div class="slider"><label for="bm">Prior weight m</label><input type="range" id="bm" min="0" max="5" step="0.01" value="${Math.log10(bayesM+1)}"><b id="bmv" class="mv">${f0(bayesM)} ratings</b></div><table><thead><tr><th class="n">#</th><th>Work</th><th class="n">Raw</th><th class="n">Score</th><th class="n">Move</th></tr></thead><tbody id="btab">${top.map((i,k)=>{const mv=rawRank.get(i)-(k+1);return `<tr class="click" data-act="book" data-v="${i}"><td class="n">${k+1}</td><td>${esc(T[i])}<br><span class="note">${esc(AUTH[A[i]])} · ${fk(RC[i])} ratings</span></td><td class="n">${AV[i].toFixed(2)}</td><td class="n">${bayes(i).toFixed(3)}</td><td class="n mv ${mv>0?'up':mv<0?'dn':''}">${mv>0?'▲ '+f0(mv):mv<0?'▼ '+f0(-mv):'='}</td></tr>`}).join('')}</tbody></table>`,{csv:1})}
+ ${card('anom','Anomaly spotlight: ratings unusual for their genre','Works with 5,000+ ratings whose average sits furthest from their primary genre\'s mean, in standard deviations (z).',`<table><thead><tr><th>Work</th><th>Genre</th><th class="n">Avg</th><th class="n">Genre mean</th><th class="n">z</th></tr></thead><tbody>${an.map(i=>`<tr class="click" data-act="book" data-v="${i}"><td>${esc(T[i])}<br><span class="note">${esc(AUTH[A[i]])}</span></td><td>${esc(GS[PG[i]])}</td><td class="n">${AV[i].toFixed(2)}</td><td class="n">${gStats[PG[i]].mean.toFixed(2)}</td><td class="n ${zsc[i]>0?'up':'dn'}">${zsc[i]>0?'+':''}${zsc[i].toFixed(1)}</td></tr>`).join('')}</tbody></table>`,{csv:1})}</div>`};
+AFTER.ratings=()=>{if(!idx.length)return;
+ CARDS.stars.rows=()=>d3.range(10).map(g=>({g,s:starRows(idx.filter(i=>PG[i]===g))})).map(d=>({primary_genre:GN[d.g],...Object.fromEntries(d.s.map(x=>['star'+(x.k+1)+'_share',+x.p.toFixed(4)]))}));
+ CARDS.bayes.rows=()=>idx.filter(i=>RC[i]>=100).sort((a,b)=>bayes(b)-bayes(a)).slice(0,100).map(rowOf);
+ CARDS.anom.rows=()=>idx.filter(i=>RC[i]>=5000).sort((a,b)=>Math.abs(zsc[b])-Math.abs(zsc[a])).slice(0,100).map(i=>({...rowOf(i),genre_mean:+gStats[PG[i]].mean.toFixed(3),z:+zsc[i].toFixed(2)}));
+ CARDS.qd.rows=()=>idx.map(rowOf);CARDS.hist.rows=()=>d3.bin().domain([1,5]).thresholds(d3.range(1,5,.05))(idx.map(i=>AV[i])).map(b=>({from:+b.x0.toFixed(2),to:+b.x1.toFixed(2),works:b.length}));
+ CARDS.pol.rows=()=>idx.filter(i=>RC[i]>=1000).map(i=>({title:T[i],polarization:+POL[i].toFixed(3)}));
+ $('#bm').oninput=e=>{bayesM=Math.round(10**+e.target.value-1);$('#bmv').textContent=f0(bayesM)+' ratings';clearTimeout(window.__bt);window.__bt=setTimeout(()=>{save();const sy=scrollY;render();scrollTo(0,sy)},160)};
+ regDraw('qd',()=>{const el=$('#f-qd');if(!el)return;el.innerHTML='<canvas></canvas>';const cv=el.querySelector('canvas');const W=el.clientWidth,H=el.clientHeight,dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.scale(dpr,dpr);const m={l:44,r:14,t:14,b:44};
+  const x=d3.scaleLog([Math.max(10,d3.min(idx,i=>RC[i])),d3.max(idx,i=>RC[i])],[m.l,W-m.r]).nice(),y=d3.scaleLinear([Math.min(3,d3.min(idx,i=>AV[i])),5],[H-m.b,m.t]);
+  const mx=median(idx.map(i=>RC[i])),my=median(idx.map(i=>AV[i]));const ink=resolved('--mut'),grid=resolved('--grid'),bg=resolved('--bg');
+  c.font='13px Inter,sans-serif';c.fillStyle=ink;c.strokeStyle=grid;c.lineWidth=1;
+  for(const t of y.ticks(5)){c.beginPath();c.moveTo(m.l,y(t));c.lineTo(W-m.r,y(t));c.stroke();c.textAlign='right';c.fillText(t.toFixed(1),m.l-6,y(t)+4)}
+  const xt=x.ticks(W<520?3:6).filter(t=>/^1/.test(String(t)));c.textAlign='center';for(const t of xt)c.fillText(fk(t),x(t),H-4);c.textAlign='center';c.fillText('ratings, log scale',(m.l+W-m.r)/2,H-m.b+16);
+  const cols=d3.range(10).map(g=>resolved('--g'+g));c.globalAlpha=.55;for(const i of idx){c.fillStyle=cols[PG[i]];c.beginPath();c.arc(x(Math.max(10,RC[i])),y(AV[i]),2.2,0,7);c.fill()}c.globalAlpha=1;
+  c.strokeStyle=resolved('--ink');c.setLineDash([4,4]);c.beginPath();c.moveTo(x(mx),m.t);c.lineTo(x(mx),H-m.b);c.moveTo(m.l,y(my));c.lineTo(W-m.r,y(my));c.stroke();c.setLineDash([]);
+  const q=[0,0,0,0];for(const i of idx)q[(AV[i]>=my?0:2)+(RC[i]>=mx?1:0)]++;
+  const lab=(t,n,xx,yy,al)=>{c.textAlign=al;c.font='600 14px Inter,sans-serif';c.lineWidth=4;c.strokeStyle=bg;c.strokeText(t,xx,yy);c.fillStyle=resolved('--ink');c.fillText(t,xx,yy);c.font='13px Inter,sans-serif';c.strokeText(f0(n)+' works',xx,yy+16);c.fillStyle=ink;c.fillText(f0(n)+' works',xx,yy+16)};
+  lab('Hidden gems',q[0],m.l+8,m.t+16,'left');lab('Crowd favourites',q[1],W-m.r-8,m.t+16,'right');lab('Niche',q[2],m.l+8,H-m.b-26,'left');lab('Overhyped',q[3],W-m.r-8,H-m.b-26,'right');
+  const qt=d3.quadtree(idx,i=>x(Math.max(10,RC[i])),i=>y(AV[i]));let hov=-1;
+  cv.onmousemove=e=>{const r=cv.getBoundingClientRect();const p=qt.find(e.clientX-r.left,e.clientY-r.top,14);hov=p??-1;cv.style.cursor=p!=null?'pointer':'default';if(p!=null)showTip(e,`<b>${esc(T[p])}</b><br>${esc(AUTH[A[p]])}<br>${AV[p].toFixed(2)} ★ · ${f0(RC[p])} ratings<br>${esc(GS[PG[p]])} · polarisation ${pct(POL[p])}`);else hideTip()};
+  cv.onmouseleave=hideTip;cv.onclick=()=>{if(hov>=0){hideTip();openBook(hov)}};CARDS.qd.canvas=cv});
+ regDraw('hist',()=>{const o=svgIn('hist');if(!o)return;const{s,W,H}=o,m={l:44,r:12,t:14,b:28};const bins=d3.bin().domain([2.5,5]).thresholds(d3.range(2.5,5,.05))(idx.map(i=>Math.max(2.5,AV[i])));
+  const x=d3.scaleLinear([2.5,5],[m.l,W-m.r]),y=d3.scaleLinear([0,d3.max(bins,b=>b.length)],[H-m.b,m.t]).nice();axes(s,x,y,W,H,m,{xl:'average rating',yl:'works'});
+  s.append('g').selectAll('rect').data(bins).join('rect').attr('x',b=>x(b.x0)+1).attr('width',b=>Math.max(1,x(b.x1)-x(b.x0)-2)).attr('y',b=>y(b.length)).attr('height',b=>y(0)-y(b.length)).attr('rx',2).attr('fill','var(--g2)').on('mousemove',(e,b)=>showTip(e,`<b>${b.x0.toFixed(2)} to ${b.x1.toFixed(2)}</b><br>${f0(b.length)} works`)).on('mouseleave',hideTip);
+  s.append('g').call(d3.brushX().extent([[m.l,m.t],[W-m.r,H-m.b]]).on('end',e=>{if(!e.selection)return;const[a,b]=e.selection.map(v=>x.invert(v));setF({r0:Math.round(a*100)/100,r1:Math.round(b*100)/100})}))});
+ regDraw('pol',()=>{const o=svgIn('pol');if(!o)return;const{s,W,H}=o,m={l:44,r:22,t:14,b:28};const v=idx.filter(i=>RC[i]>=1000).map(i=>POL[i]);if(!v.length)return emptyFig('pol','No works with 1,000+ ratings in view.');const bins=d3.bin().domain([0,1]).thresholds(40)(v);
+  const x=d3.scaleLinear([0,1],[m.l,W-m.r]),y=d3.scaleLinear([0,d3.max(bins,b=>b.length)],[H-m.b,m.t]).nice();axes(s,x,y,W,H,m,{xf:'.0%',yl:'works'});
+  s.append('g').selectAll('rect').data(bins).join('rect').attr('x',b=>x(b.x0)+1).attr('width',b=>Math.max(1,x(b.x1)-x(b.x0)-2)).attr('y',b=>y(b.length)).attr('height',b=>y(0)-y(b.length)).attr('rx',2).attr('fill','var(--g7)').on('mousemove',(e,b)=>showTip(e,`<b>${pct(b.x0)} to ${pct(b.x1)}</b> at the extremes<br>${f0(b.length)} works`)).on('mouseleave',hideTip);
+  const md=d3.median(v);s.append('line').attr('x1',x(md)).attr('x2',x(md)).attr('y1',m.t).attr('y2',H-m.b).attr('stroke','var(--ink)').attr('stroke-dasharray','4 4');s.append('text').attr('class','lbl').attr('x',x(md)+6).attr('y',m.t+12).text('median '+pct(md))})};
+
+/* Genres */
+R.genres=()=>{if(!idx.length)return head('Genre explorer','')+nores();
+ const cnt=d3.range(10).map(g=>idx.filter(i=>G[i]&(1<<g)).length);const multi=d3.mean(idx,i=>{let c=0;for(let g=1;g<10;g++)if(G[i]&(1<<g))c++;return c});
+ return head(`The average work carries ${multi.toFixed(1)} genre groups besides fiction, so genres overlap heavily`,'Source tags come in fixed bundles (fantasy always with paranormal; mystery with thriller and crime; history with historical fiction and biography; comics with graphic), so they are merged into ten groups. Each work is coloured by its first specific group, its primary genre.')+
+ `<div class="grid">${card('tm','Genre and author treemap',`Genres hold their top authors. Click a genre to filter, an author to open their profile.`,fig('tm','tall'),{csv:1,png:1,span:1,ctl:`<span class="seg-ctl" id="tmc"><button aria-pressed="${tmSize==='works'}" data-s="works">Works</button><button aria-pressed="${tmSize==='ratings'}" data-s="ratings">Ratings</button></span>`})}
+ ${card('hm','Genre co-occurrence','Share of the row genre\'s works that also carry the column genre. Click a cell to filter works with both.',fig('hm','tall'),{csv:1,png:1})}
+ ${card('sg','Genre share over time, 1960 to 2021','Primary genre of works by first publication year. Click a layer to filter.',fig('sg','tall'),{csv:1,png:1,ctl:`<span class="seg-ctl" id="sgc"><button aria-pressed="${streamMode==='count'}" data-s="count">Count</button><button aria-pressed="${streamMode==='share'}" data-s="share">Share</button></span>`})}
+ ${card('gc','Tag counts in view','A work counts once in each group it carries.',rowBars(d3.range(10).map(g=>({k:g,n:GS[g],v:cnt[g],c:gc(g)})).sort((a,b)=>b.v-a.v),{act:'genre'}),{csv:1})}
+ ${card('gq','Average rating by genre group','Mean of work averages. Bars start at 3.5 stars to show the gaps.',rowBars(d3.range(10).map(g=>{const s=idx.filter(i=>G[i]&(1<<g));return{k:g,n:GS[g],v:s.length?d3.mean(s,i=>AV[i]):0,c:gc(g)}}).filter(d=>d.v).sort((a,b)=>b.v-a.v),{act:'genre',min:3.5,fmt:v=>v.toFixed(2)}),{csv:1})}</div>`};
+AFTER.genres=()=>{if(!idx.length)return;
+ $('#tmc').onclick=e=>{const b=e.target.closest('button');if(b){tmSize=b.dataset.s;render()}};$('#sgc').onclick=e=>{const b=e.target.closest('button');if(b){streamMode=b.dataset.s;render()}};
+ CARDS.gc.rows=()=>d3.range(10).map(g=>({genre:GN[g],works:idx.filter(i=>G[i]&(1<<g)).length}));CARDS.gq.rows=()=>d3.range(10).map(g=>{const s=idx.filter(i=>G[i]&(1<<g));return{genre:GN[g],works:s.length,mean_avg:s.length?+d3.mean(s,i=>AV[i]).toFixed(3):null}});
+ const val=i=>tmSize==='works'?1:RC[i];
+ const tree={name:'all',children:d3.range(10).map(g=>{const s=idx.filter(i=>PG[i]===g);const au=d3.rollups(s,v=>d3.sum(v,val),i=>A[i]).sort((a,b)=>b[1]-a[1]);const top=au.slice(0,8),rest=d3.sum(au.slice(8),d=>d[1]);return{name:GS[g],g,children:top.map(([a,v])=>({name:AUTH[a],a,g,value:v})).concat(rest?[{name:'Other authors',g,value:rest,other:au.length-8}]:[])}}).filter(d=>d.children.length)};
+ CARDS.tm.rows=()=>tree.children.flatMap(g=>g.children.map(c=>({primary_genre:g.name,author:c.name,[tmSize]:c.value})));
+ regDraw('tm',()=>{const o=svgIn('tm');if(!o)return;const{s,W,H}=o;const root=d3.hierarchy(tree).sum(d=>d.value||0).sort((a,b)=>b.value-a.value);d3.treemap().size([W,H]).paddingOuter(d=>d.depth===1?2:0).paddingTop(d=>d.depth===1?22:0).paddingInner(2).round(true)(root);
+  const tot=root.value;const gs=s.selectAll('g.gn').data(root.children).join('g');
+  gs.append('rect').attr('x',d=>d.x0).attr('y',d=>d.y0).attr('width',d=>d.x1-d.x0).attr('height',d=>d.y1-d.y0).attr('fill',d=>gc(d.data.g)).attr('opacity',.9).style('cursor','pointer').on('click',(e,d)=>setF({g:F.g^(1<<d.data.g)})).on('mousemove',(e,d)=>showTip(e,`<b>${esc(GN[d.data.g])}</b><br>${f0(d.value)} ${tmSize} · ${pct1(d.value/tot)}`)).on('mouseleave',hideTip);
+  const lv=s.selectAll('g.lf').data(root.leaves()).join('g');
+  lv.append('rect').attr('x',d=>d.x0).attr('y',d=>d.y0).attr('width',d=>Math.max(0,d.x1-d.x0)).attr('height',d=>Math.max(0,d.y1-d.y0)).attr('fill','var(--bg)').attr('fill-opacity',d=>d.data.other!=null?.45:.86).style('cursor',d=>d.data.a!=null?'pointer':'default').on('click',(e,d)=>{if(d.data.a!=null){authSel=d.data.a;go('authors')}}).on('mousemove',(e,d)=>showTip(e,`<b>${esc(d.data.name)}</b>${d.data.other!=null?` (${f0(d.data.other)} authors)`:''}<br>${esc(GN[d.data.g])}<br>${f0(d.value)} ${tmSize}`)).on('mouseleave',hideTip);
+  lv.filter(d=>d.data.a!=null&&d.x1-d.x0>70&&d.y1-d.y0>22).append('text').attr('x',d=>d.x0+5).attr('y',d=>d.y0+15).style('fill','var(--ink)').style('pointer-events','none').text(d=>{const w=Math.floor((d.x1-d.x0-8)/7);return d.data.name.length>w?d.data.name.slice(0,w-1)+'…':d.data.name})
+  s.append('g').selectAll('text').data(root.children.filter(d=>d.x1-d.x0>60)).join('text').attr('x',d=>d.x0+6).attr('y',d=>d.y0+16).style('fill','#fff').style('font-weight',600).style('pointer-events','none').text(d=>{const w=Math.floor((d.x1-d.x0-10)/7.5);const t=d.data.name+' '+pct(d.value/tot);return t.length>w?d.data.name.slice(0,Math.max(3,w)):t})});
+ const M=d3.range(10).map(r=>{const s=idx.filter(i=>G[i]&(1<<r));return d3.range(10).map(c=>s.length?s.filter(i=>G[i]&(1<<c)).length/s.length:0)});
+ CARDS.hm.rows=()=>M.flatMap((r,i)=>r.map((v,j)=>({row_genre:GN[i],col_genre:GN[j],share:+v.toFixed(4)})));
+ regDraw('hm',()=>{const o=svgIn('hm');if(!o)return;const{s,W,H}=o;const lab=W<520?GS.map(g=>g.slice(0,4)):GS;const m={l:W<520?44:92,t:W<520?40:86,r:6,b:6};const cw=(W-m.l-m.r)/10,chh=(H-m.t-m.b)/10;const col=d3.scaleSequential(d3.interpolateRgb(resolved('--q1'),resolved('--q5'))).domain([0,1]);
+  const ink=v=>v>.55?'#fff':'var(--ink)';
+  for(let r=0;r<10;r++){s.append('text').attr('x',m.l-6).attr('y',m.t+r*chh+chh/2+4).attr('text-anchor','end').text(lab[r]);s.append('text').attr('transform',`translate(${m.l+r*cw+cw/2+4},${m.t-6}) rotate(-50)`).text(lab[r])}
+  s.append('g').selectAll('g').data(M.flatMap((row,r)=>row.map((v,c)=>({r,c,v})))).join('g').each(function(d){const g=d3.select(this);g.append('rect').attr('x',m.l+d.c*cw+1).attr('y',m.t+d.r*chh+1).attr('width',cw-2).attr('height',chh-2).attr('rx',3).attr('fill',d.r===d.c?'var(--panel)':col(d.v)).style('cursor','pointer');if(cw>30&&d.r!==d.c)g.append('text').attr('x',m.l+d.c*cw+cw/2).attr('y',m.t+d.r*chh+chh/2+4).attr('text-anchor','middle').style('fill',ink(d.v)).style('font-size','12px').style('pointer-events','none').text(Math.round(d.v*100))})
+   .on('mousemove',(e,d)=>showTip(e,`<b>${pct(d.v)}</b> of ${esc(GN[d.r])} works<br>are also tagged ${esc(GN[d.c])}`)).on('mouseleave',hideTip).on('click',(e,d)=>setF({g:(1<<d.r)|(1<<d.c),m:1}))});
+ regDraw('sg',()=>{const o=svgIn('sg');if(!o)return;const{s,W,H}=o,m={l:44,r:12,t:10,b:28};const yrs=d3.range(1960,2022);const by=new Map(yrs.map(y=>[y,new Array(10).fill(0)]));for(const i of idx){const y=Y[i];if(y>=1960&&y<=2021)by.get(y)[PG[i]]++}
+  const rows=yrs.map(y=>{const o={year:y};by.get(y).forEach((v,g)=>o[g]=v);return o});const keys=[2,1,3,4,5,8,7,6,9,0];CARDS.sg.rows=()=>rows.map(r=>({year:r.year,...Object.fromEntries(keys.map(k=>[GN[k],r[k]]))}));
+  const st=d3.stack().keys(keys).offset(streamMode==='share'?d3.stackOffsetExpand:d3.stackOffsetWiggle).order(streamMode==='share'?d3.stackOrderNone:d3.stackOrderInsideOut)(rows);
+  const x=d3.scaleLinear([1960,2021],[m.l,W-m.r]),y=d3.scaleLinear([d3.min(st,l=>d3.min(l,d=>d[0])),d3.max(st,l=>d3.max(l,d=>d[1]))],[H-m.b,m.t]);
+  s.append('g').attr('class','axis').attr('transform',`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(W<520?4:8,'d').tickSizeOuter(0));if(streamMode==='share')s.append('g').attr('class','axis').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4,'.0%'));
+  s.append('g').selectAll('path').data(st).join('path').attr('fill',d=>gc(d.key)).attr('stroke','var(--bg)').attr('stroke-width',.5).attr('d',d3.area().x(d=>x(d.data.year)).y0(d=>y(d[0])).y1(d=>y(d[1])).curve(d3.curveBasis)).style('cursor','pointer')
+   .on('mousemove',(e,d)=>{const yr=Math.round(x.invert(d3.pointer(e)[0]));const r=rows.find(r=>r.year===yr);const tot=r?keys.reduce((a,k)=>a+r[k],0):0;showTip(e,`<b>${esc(GN[d.key])}</b>, ${yr}<br>${r?f0(r[d.key]):0} works · ${tot?pct(r[d.key]/tot):'0%'} of the year`)}).on('mouseleave',hideTip).on('click',(e,d)=>setF({g:F.g^(1<<d.key)}))})};
+
+/* Authors */
+function authorStats(set){const m=d3.groups(set,i=>A[i]);return m.map(([a,v])=>{const r=d3.sum(v,i=>RC[i]);const w=d3.sum(v,i=>AV[i]*RC[i])/r;return{a,n:v.length,r,w,sd:v.length>=3?d3.deviation(v,i=>AV[i]):null,bq:(r*w+bayesM*Cmean)/(r+bayesM),best:v.reduce((b,i)=>AV[i]*Math.log10(RC[i]+10)>AV[b]*Math.log10(RC[b]+10)?i:b,v[0]),books:v}})}
+R.authors=()=>{if(authSel>=0)return authorProfile();if(!idx.length)return head('Author intelligence','')+nores();
+ const st=authorStats(idx);const elig=st.filter(d=>d.n>=3);let rows;
+ if(authSort==='volume')rows=st.slice().sort((a,b)=>b.r-a.r);else if(authSort==='quality')rows=st.slice().sort((a,b)=>b.bq-a.bq);else if(authSort==='consistency')rows=elig.slice().sort((a,b)=>a.sd-b.sd);else rows=st.slice().sort((a,b)=>b.n-a.n);
+ rows=rows.slice(0,25);const cons=elig.length?d3.median(elig,d=>d.sd):0;window.__arows=rows;
+ return head(`${f0(st.length)} authors in view; the top 10 hold ${pct(d3.sum(st.slice().sort((a,b)=>b.r-a.r).slice(0,10),d=>d.r)/d3.sum(st,d=>d.r))} of all ratings`,`Consistency is the standard deviation of an author's book averages (3+ works); the median author with 3+ works varies by ${cons.toFixed(2)} stars. Quality uses the Bayesian score with the prior set on the Ratings page.`)+
+ `<div class="grid">${card('lb','Author leaderboard','Click an author to open their profile and career timeline.',`<div><span class="seg-ctl" id="asc">${[['volume','Volume'],['quality','Quality'],['consistency','Consistency'],['prolific','Most works']].map(([k,l])=>`<button aria-pressed="${authSort===k}" data-s="${k}">${l}</button>`).join('')}</span></div><div class="scroll"><table><thead><tr><th class="n">#</th><th>Author</th><th class="n">Works</th><th class="n">Ratings</th><th class="n">Avg</th><th class="n">Bayesian</th><th class="n">SD</th></tr></thead><tbody>${rows.map((d,k)=>`<tr class="click" data-act="author" data-v="${d.a}"><td class="n">${k+1}</td><td>${esc(AUTH[d.a])}<br><span class="note">Best: ${esc(T[d.best])}</span></td><td class="n">${d.n}</td><td class="n">${fk(d.r)}</td><td class="n">${d.w.toFixed(2)}</td><td class="n">${d.bq.toFixed(3)}</td><td class="n">${d.sd==null?'—':d.sd.toFixed(2)}</td></tr>`).join('')}</tbody></table></div>`,{csv:1,span:1})}
+ ${card('aqv','Quality against volume','Each dot is an author with 3+ works in view. Click to open.',fig('aqv','tall'),{csv:1,png:1,span:1})}</div>`};
+AFTER.authors=()=>{if(authSel>=0)return afterProfile();if(!idx.length)return;$('#asc').onclick=e=>{const b=e.target.closest('button');if(b){authSort=b.dataset.s;render()}};
+ const st=authorStats(idx).filter(d=>d.n>=3);CARDS.lb.rows=()=>window.__arows.map(d=>({author:AUTH[d.a],works:d.n,ratings:d.r,weighted_avg:+d.w.toFixed(3),bayesian:+d.bq.toFixed(3),sd:d.sd==null?null:+d.sd.toFixed(3)}));CARDS.aqv.rows=()=>st.map(d=>({author:AUTH[d.a],works:d.n,ratings:d.r,weighted_avg:+d.w.toFixed(3),sd:d.sd==null?null:+d.sd.toFixed(3)}));
+ regDraw('aqv',()=>{if(!st.length)return emptyFig('aqv','No author has 3+ works in view.');const o=svgIn('aqv');if(!o)return;const{s,W,H}=o,m={l:44,r:14,t:14,b:30};const x=d3.scaleLog([d3.min(st,d=>d.r),d3.max(st,d=>d.r)],[m.l,W-m.r]).nice(),y=d3.scaleLinear(d3.extent(st,d=>d.w),[H-m.b,m.t]).nice(),r=d3.scaleSqrt([3,d3.max(st,d=>d.n)],[3,14]);
+  axes(s,x,y,W,H,m,{xt:W<520?3:6,xf:'~s',xl:'total ratings (log)',yl:'weighted avg rating'});
+  s.append('g').selectAll('circle').data(st.sort((a,b)=>b.n-a.n)).join('circle').attr('cx',d=>x(d.r)).attr('cy',d=>y(d.w)).attr('r',d=>r(d.n)).attr('fill',d=>gc(d3.mode(d.books,i=>PG[i]))).attr('fill-opacity',.7).attr('stroke','var(--bg)').attr('stroke-width',1.5).style('cursor','pointer').on('mousemove',(e,d)=>showTip(e,`<b>${esc(AUTH[d.a])}</b><br>${d.n} works · ${fk(d.r)} ratings<br>${d.w.toFixed(2)} ★ weighted · SD ${d.sd==null?'—':d.sd.toFixed(2)}`)).on('mouseleave',hideTip).on('click',(e,d)=>{authSel=d.a;go('authors')});
+  const lead=st.slice().sort((a,b)=>b.r-a.r).slice(0,W<520?3:6);s.append('g').selectAll('text').data(lead).join('text').attr('class','lbl').attr('x',d=>x(d.r)-r(d.n)-4).attr('y',d=>y(d.w)+4).attr('text-anchor','end').text(d=>AUTH[d.a])})};
+function authorProfile(){const all=[];for(let i=0;i<N;i++)if(A[i]===authSel)all.push(i);const inv=all.filter(i=>pass(i,{...F,a:-1}));const d=authorStats(all)[0];const pr=d3.rollups(all,v=>v.length,i=>PG[i]).sort((a,b)=>b[1]-a[1]);
+ const rank=authorStats(Array.from({length:N},(_,i)=>i)).sort((a,b)=>b.r-a.r).findIndex(x=>x.a===authSel)+1;
+ return head(esc(AUTH[authSel]),`${all.length} works, ${fk(d.r)} ratings, ranked #${f0(rank)} of ${f0(AUTH.length)} authors by total ratings. Mostly ${pr.map(p=>GS[p[0]].toLowerCase()).slice(0,2).join(' and ')}.`,`<div class="pick"><button class="btn" data-act="go" data-v="authors" onclick="">← All authors</button><button class="btn" data-act="cmp" data-k="author" data-v="${authSel}">Add to compare</button><button class="btn pri" id="afil">Filter every page to this author</button></div>`)+
+ `<div class="meta"><div><b>${d.w.toFixed(2)} ★</b><span>rating-weighted average</span></div><div><b>${d.bq.toFixed(3)}</b><span>Bayesian score</span></div><div><b>${d.sd==null?'—':d.sd.toFixed(2)}</b><span>consistency (SD of works)</span></div><div><b>${d3.extent(all,i=>Y[i]).join(' to ')}</b><span>career span</span></div><div><b>${pct1(d3.sum(all,i=>TR[i])/d.r)}</b><span>text-review rate</span></div></div>
+ <div class="grid">${card('tl','Career timeline','Each work by first publication year and average rating, sized by ratings. Click to open.',fig('tl'),{csv:1,png:1,span:1})}
+ ${card('aw','Works',`${inv.length<all.length?`${all.length-inv.length} hidden by other filters are shown faded. `:''}Most-rated first.`,`<div class="blist">${all.sort((a,b)=>RC[b]-RC[a]).map(i=>`<span style="opacity:${inv.includes(i)?1:.4}">${bk(i)}</span>`).join('')}</div>`,{span:1})}</div>`}
+function afterProfile(){const all=[];for(let i=0;i<N;i++)if(A[i]===authSel)all.push(i);$('#afil').onclick=()=>{const a=authSel;authSel=-1;setF({a});go('overview')};$('[data-v="authors"][data-act="go"]').addEventListener('click',()=>{authSel=-1},true);
+ CARDS.tl.rows=()=>all.map(rowOf);
+ regDraw('tl',()=>{const o=svgIn('tl');if(!o)return;const{s,W,H}=o,m={l:44,r:20,t:16,b:30};const pts=all.filter(i=>Y[i]!=null).sort((a,b)=>Y[a]-Y[b]);if(!pts.length)return emptyFig('tl','No publication years for this author.');const ex=d3.extent(pts,i=>Y[i]);if(ex[0]===ex[1]){ex[0]--;ex[1]++}
+  const x=d3.scaleLinear(ex,[m.l+10,W-m.r-10]),y=d3.scaleLinear([Math.min(3,d3.min(pts,i=>AV[i])),5],[H-m.b,m.t]),r=d3.scaleSqrt([0,d3.max(pts,i=>RC[i])],[4,22]);axes(s,x,y,W,H,m,{xf:'d',xt:Math.min(8,ex[1]-ex[0]),yl:'avg rating'});
+  s.append('path').datum(pts).attr('d',d3.line(i=>x(Y[i]),i=>y(AV[i]))).attr('fill','none').attr('stroke','var(--line)').attr('stroke-width',2);
+  s.append('g').selectAll('circle').data(pts.slice().sort((a,b)=>RC[b]-RC[a])).join('circle').attr('cx',i=>x(Y[i])).attr('cy',i=>y(AV[i])).attr('r',i=>r(RC[i])).attr('fill',i=>gc(PG[i])).attr('fill-opacity',.75).attr('stroke','var(--bg)').attr('stroke-width',2).style('cursor','pointer').on('mousemove',(e,i)=>showTip(e,`<b>${esc(T[i])}</b> (${Y[i]})<br>${AV[i].toFixed(2)} ★ · ${f0(RC[i])} ratings`)).on('mouseleave',hideTip).on('click',(e,i)=>openBook(i));
+  const best=pts.slice().sort((a,b)=>RC[b]-RC[a])[0];s.append('text').attr('class','lbl').attr('x',x(Y[best])).attr('y',y(AV[best])-r(RC[best])-6).attr('text-anchor',x(Y[best])>W*.7?'end':'start').text(T[best].length>34?T[best].slice(0,33)+'…':T[best])})}
+
+/* Network */
+R.network=()=>{if(netCenter<0||netCenter>=N){netCenter=(idx.length?topBy(i=>RC[i]*(SIM[i].length?1:0),1)[0]:0)??0}
+ const c=netCenter;return head(`Books readers link to ${esc(T[c])}`,`Built from the similar_books field: ${f0(d3.sum(SIM,s=>s.length))} links point to works inside this file. The view shows two steps out from the centre book. Works outside the current filters are faded.`,`<div class="pick"><button class="btn" data-act="book" data-v="${c}">Open centre book</button></div>`)+
+ `<div class="grid">${card('nw','Similarity network','Node size is ratings; colour is primary genre. Click a node to re-centre on it, double-click to open it. Drag to rearrange.',fig('nw','tall'),{csv:1,png:1,span:1})}</div><div id="nwcard"></div>`};
+AFTER.network=()=>{const c=netCenter;const nodes=new Map([[c,0]]);const q=[c];const cap=W2=>W2;let edges=[];
+ for(const j of SIM[c].slice(0,24)){if(!nodes.has(j)){nodes.set(j,1);q.push(j)}}
+ for(const j of q.slice(1)){for(const k of SIM[j].slice(0,6)){if(nodes.size>=90)break;if(!nodes.has(k))nodes.set(k,2)}}
+ const ids=[...nodes.keys()];const set=new Set(ids);for(const i of ids)for(const j of SIM[i])if(set.has(j)&&i<j)edges.push({source:i,target:j});else if(set.has(j)&&i>j&&!SIM[j].includes(i))edges.push({source:i,target:j});
+ CARDS.nw.rows=()=>edges.map(e=>({from_id:D.books.id[e.source.id??e.source],from:T[e.source.id??e.source],to_id:D.books.id[e.target.id??e.target],to:T[e.target.id??e.target]}));
+ const lst=ids.filter(i=>i!==c).sort((a,b)=>RC[b]-RC[a]).slice(0,12);$('#nwcard').innerHTML=lst.length?`<div style="height:16px"></div>`+card('nwl','Closest neighbours','Direct and second-step links, most-rated first.',`<div class="blist">${lst.map(bk).join('')}</div>`):`<div class="banner" style="margin-top:16px">This book has no similar-book links inside the file. Pick another from search (Ctrl K).</div>`;
+ regDraw('nw',()=>{const o=svgIn('nw');if(!o)return;const{s,W,H}=o;const ns=ids.map(i=>({id:i,d:nodes.get(i)}));const es=edges.map(e=>({source:e.source.id??e.source,target:e.target.id??e.target}));
+  const r=d3.scaleSqrt([0,d3.max(ids,i=>RC[i])],[4,W<520?16:24]);const ok=new Set(idx);
+  const sim=d3.forceSimulation(ns).force('link',d3.forceLink(es).id(d=>d.id).distance(d=>d.source.d===0||d.target.d===0?90:60).strength(.4)).force('charge',d3.forceManyBody().strength(-140)).force('center',d3.forceCenter(W/2,H/2)).force('col',d3.forceCollide(d=>r(RC[d.id])+3)).force('x',d3.forceX(W/2).strength(.05)).force('y',d3.forceY(H/2).strength(.07));
+  const L=s.append('g').attr('stroke','var(--line)').attr('stroke-width',1.2).selectAll('line').data(es).join('line');
+  const Nd=s.append('g').selectAll('circle').data(ns).join('circle').attr('r',d=>r(RC[d.id])).attr('fill',d=>gc(PG[d.id])).attr('opacity',d=>ok.has(d.id)?1:.25).attr('stroke',d=>d.d===0?'var(--acc)':'var(--bg)').attr('stroke-width',d=>d.d===0?4:1.5).style('cursor','pointer')
+   .on('mousemove',(e,d)=>showTip(e,`<b>${esc(T[d.id])}</b><br>${esc(AUTH[A[d.id]])}<br>${AV[d.id].toFixed(2)} ★ · ${fk(RC[d.id])} ratings<br>${d.d===0?'Centre':d.d===1?'Direct link':'Second step'}`)).on('mouseleave',hideTip)
+   .on('click',(e,d)=>{if(e.detail>1)return;clearTimeout(window.__nc);window.__nc=setTimeout(()=>{if(d.id!==netCenter){netCenter=d.id;hideTip();go('network')}},250)}).on('dblclick',(e,d)=>{clearTimeout(window.__nc);hideTip();openBook(d.id)})
+   .call(d3.drag().on('start',(e,d)=>{if(!e.active)sim.alphaTarget(.3).restart();d.fx=d.x;d.fy=d.y}).on('drag',(e,d)=>{d.fx=e.x;d.fy=e.y}).on('end',(e,d)=>{if(!e.active)sim.alphaTarget(0);d.fx=null;d.fy=null}));
+  const lb=s.append('g').selectAll('text').data(ns.filter(d=>d.d===0||RC[d.id]>=d3.quantile(ids.map(i=>RC[i]).sort(d3.ascending),.85))).join('text').attr('class','lbl').style('pointer-events','none').style('font-weight',d=>d.d===0?600:400).text(d=>T[d.id].length>26?T[d.id].slice(0,25)+'…':T[d.id]);
+  sim.stop();for(let k=0;k<320;k++){sim.tick();for(const d of ns){d.x=Math.max(14,Math.min(W-14,d.x));d.y=Math.max(14,Math.min(H-14,d.y))}}
+  const tick=()=>{for(const d of ns){d.x=Math.max(12,Math.min(W-12,d.x));d.y=Math.max(12,Math.min(H-12,d.y))}L.attr('x1',d=>d.source.x).attr('y1',d=>d.source.y).attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);Nd.attr('cx',d=>d.x).attr('cy',d=>d.y);lb.attr('x',d=>d.x+r(RC[d.id])+4).attr('y',d=>d.y+4).attr('text-anchor',d=>d.x>W*.75?'end':'start').attr('dx',d=>d.x>W*.75?-(2*r(RC[d.id])+8):0)};sim.on('tick',tick);tick()})};
+
+/* Time & length */
+R.time=()=>{if(!idx.length)return head('Time and length','')+nores();
+ const dec=d3.rollups(idx.filter(i=>Y[i]!=null),v=>({n:v.length,p:d3.median(v.filter(i=>P[i]!=null),i=>P[i]),a:d3.mean(v,i=>AV[i])}),i=>Y[i]<1900?1890:Math.floor(Y[i]/10)*10).sort((a,b)=>a[0]-b[0]);window.__dec=dec;
+ const sw=sweet();window.__sw=sw;
+ return head(sw?`The sweet spot: works of ${sw.a} to ${sw.b} pages average ${sw.m.toFixed(2)} stars`:'Time and length',`Page counts come from each work's primary edition. The sweet spot is the 100-page window with the highest mean rating among windows holding at least 150 works in view.`)+
+ `<div class="grid">${card('hx','Page count against rating','Hexagons are shaded by how many works fall in them. The band marks the sweet spot. Click a hexagon to filter its page range.',fig('hx','tall'),{csv:1,png:1,span:1})}
+ ${card('dc','Works per decade','Earlier than 1900 grouped. Click a decade to filter to it.',rowBars(dec.map(([d,v])=>({k:d,n:d===1890?'Before 1900':d+'s',v:v.n})),{color:'var(--g2)'}).replace(/class="row "/g,'class="row click" data-act="dec"'),{csv:1})}
+ ${card('dp','Median pages and mean rating by decade','Two measures, two charts on separate scales.',`<div class="fig short" id="f-dp1"></div><div class="fig short" id="f-dp2"></div>`,{csv:1})}</div>`};
+function sweet(){const v=idx.filter(i=>P[i]!=null&&P[i]<=1000);let best=null;for(let a=0;a<=900;a+=25){const s=v.filter(i=>P[i]>=a&&P[i]<a+100);if(s.length<150)continue;const m=d3.mean(s,i=>AV[i]);if(!best||m>best.m)best={a,b:a+100,m,n:s.length}}return best}
+AFTER.time=()=>{if(!idx.length)return;const dec=window.__dec;
+ $$('#c-dc .row').forEach((r,k)=>{r.onclick=()=>{const d=dec[k][0];setF(d===1890?{y0:YMIN,y1:1899}:{y0:Math.max(YMIN,d),y1:Math.min(YMAX,d+9)})}});
+ CARDS.dc.rows=()=>dec.map(([d,v])=>({decade:d===1890?'before 1900':d,works:v.n}));CARDS.dp.rows=()=>dec.map(([d,v])=>({decade:d===1890?'before 1900':d,median_pages:v.p,mean_rating:+v.a.toFixed(3)}));
+ const v=idx.filter(i=>P[i]!=null);CARDS.hx.rows=()=>v.map(i=>({title:T[i],pages:P[i],avg_rating:+AV[i].toFixed(3)}));
+ regDraw('hx',()=>{const o=svgIn('hx');if(!o)return;const{s,W,H}=o,m={l:44,r:14,t:14,b:30};const x=d3.scaleLinear([0,1000],[m.l,W-m.r]),y=d3.scaleLinear([2.5,5],[H-m.b,m.t]);axes(s,x,y,W,H,m,{xl:'pages (1,000+ at the edge)',yl:'avg rating'});
+  const sw=window.__sw;if(sw){s.append('rect').attr('x',x(sw.a)).attr('width',x(sw.b)-x(sw.a)).attr('y',m.t).attr('height',H-m.b-m.t).attr('fill','var(--acc)').attr('opacity',.18);s.append('text').attr('class','lbl').attr('x',x(sw.b)+6).attr('y',m.t+14).text(`Sweet spot ${sw.a} to ${sw.b} pages`)}
+  const R2=W<520?8:11,hw=Math.sqrt(3)*R2,hh=1.5*R2;const bins=new Map();
+  for(const i of v){const px=x(Math.min(1000,P[i])),py=y(Math.max(2.5,AV[i]));let row=Math.round(py/hh),col=Math.round((px-(row&1?hw/2:0))/hw);const cand=[[row,col],[row-1,col],[row+1,col],[row,col-1],[row,col+1],[row-1,col+(row&1?1:-1)],[row+1,col+(row&1?1:-1)]];let bst=null,bd=1e9;for(const[rr,cc]of cand){const cx=cc*hw+(rr&1?hw/2:0),cy=rr*hh;const dd=(px-cx)**2+(py-cy)**2;if(dd<bd){bd=dd;bst=[rr,cc,cx,cy]}}const k=bst[0]+':'+bst[1];if(!bins.has(k))bins.set(k,{x:bst[2],y:bst[3],n:0,s:0,p:[]});const b=bins.get(k);b.n++;b.s+=AV[i];b.p.push(P[i])}
+  const bl=[...bins.values()];const col=d3.scaleSequentialLog(d3.interpolateRgb(resolved('--q1'),resolved('--q5'))).domain([1,d3.max(bl,b=>b.n)]);
+  const hex=d3.range(6).map(k=>{const a=Math.PI/3*k+Math.PI/6;return[R2*Math.cos(a),R2*Math.sin(a)]});const hp='M'+hex.map(p=>p.join(',')).join('L')+'Z';
+  s.append('g').selectAll('path').data(bl).join('path').attr('d',hp).attr('transform',b=>`translate(${b.x},${b.y})`).attr('fill',b=>col(b.n)).attr('stroke','var(--bg)').style('cursor','pointer').on('mousemove',(e,b)=>showTip(e,`<b>${f0(b.n)} works</b><br>${d3.min(b.p)} to ${d3.max(b.p)} pages<br>mean ${(b.s/b.n).toFixed(2)} ★`)).on('mouseleave',hideTip).on('click',(e,b)=>setF({p0:Math.floor(d3.min(b.p)/25)*25,p1:Math.min(PMAX,Math.ceil(d3.max(b.p)/25)*25)}))});
+ const pts=dec.filter(d=>d[0]>=1900&&d[1].n>=20);
+ const mini=(id,f,lab,fmt)=>regDraw(id,()=>{const o=svgIn(id);if(!o)return;const{s,W,H}=o,m={l:44,r:12,t:18,b:26};const x=d3.scaleLinear(d3.extent(pts,d=>d[0]),[m.l+6,W-m.r-6]),vv=pts.map(d=>f(d[1])).filter(v=>v!=null),y=d3.scaleLinear(d3.extent(vv),[H-m.b,m.t]).nice();axes(s,x,y,W,H,m,{xf:'d',xt:W<520?4:6,yt:3,yl:lab});
+  s.append('path').datum(pts.filter(d=>f(d[1])!=null)).attr('d',d3.line(d=>x(d[0]),d=>y(f(d[1])))).attr('fill','none').attr('stroke','var(--g2)').attr('stroke-width',2);s.append('g').selectAll('circle').data(pts.filter(d=>f(d[1])!=null)).join('circle').attr('cx',d=>x(d[0])).attr('cy',d=>y(f(d[1]))).attr('r',4).attr('fill','var(--g2)').attr('stroke','var(--bg)').attr('stroke-width',2).on('mousemove',(e,d)=>showTip(e,`<b>${d[0]}s</b><br>${lab}: ${fmt(f(d[1]))}<br>${f0(d[1].n)} works`)).on('mouseleave',hideTip)});
+ mini('dp1',d=>d.p,'median pages',v=>f0(v));mini('dp2',d=>d.a,'mean rating',v=>v.toFixed(2))};
+
+/* Reader signals */
+R.signals=()=>{if(!idx.length)return head('Reader signals','')+nores();const byG=d3.range(10).map(g=>{const s=idx.filter(i=>PG[i]===g);return{k:g,n:GS[g],v:s.length?d3.sum(s,i=>TR[i])/d3.sum(s,i=>RC[i])*100:0,c:gc(g)}}).filter(d=>d.v).sort((a,b)=>b.v-a.v);
+ const w=D.words[cloudBand];const mx=d3.max(w.w,d=>d[2]),mn=d3.min(w.w,d=>d[2]);
+ return head(`${esc(byG[0].n)} readers write the most: ${byG[0].v.toFixed(1)} text reviews per 100 ratings`,'')+
+ `<div class="banner">The data dictionary describes a reviews table (reading dates, review text, spoilers, helpful votes), but only the works file was uploaded. This page uses the work-level signals that are present. Add the reviews file to the project and this page can grow reading-duration, helpfulness and spoiler views.</div><div style="height:16px"></div>
+ <div class="grid">${card('trg','Text reviews per 100 ratings, by primary genre','How often a rating comes with written words. Click a genre to filter.',rowBars(byG,{act:'genre',fmt:v=>v.toFixed(1)}),{csv:1})}
+ ${card('trs','Do talked-about books rate differently?','Text-review rate against average rating, works with 1,000+ ratings, binned by rate.',fig('trs'),{csv:1,png:1})}
+ ${card('wc','The words of praise: description vocabulary by rating band','Words most distinctive to works in each band (log-odds against the other bands), from work descriptions. Size is distinctiveness. Uses the whole file, not the filters.',`<div><span class="seg-ctl" id="wcb">${D.words.map((b,k)=>`<button aria-pressed="${k===cloudBand}" data-k="${k}">${esc(b.band)}</button>`).join('')}</span></div><p class="note">${f0(w.n)} works average ${esc(w.band)} stars.</p><div class="cloud">${w.w.map(([t,n,sc],k)=>`<span style="font-size:${14+Math.round((sc-mn)/(mx-mn||1)*26)}px;color:${k%3===0?'var(--sel)':k%3===1?'var(--ink)':'var(--mut)'}" title="${esc(t)}: in ${f0(n)} descriptions">${esc(t)}</span>`).join('')}</div>`,{csv:1,span:1})}</div>`};
+AFTER.signals=()=>{if(!idx.length)return;$('#wcb').onclick=e=>{const b=e.target.closest('button');if(b){cloudBand=+b.dataset.k;render()}};
+ CARDS.trg.rows=()=>d3.range(10).map(g=>{const s=idx.filter(i=>PG[i]===g);return{genre:GN[g],text_reviews:d3.sum(s,i=>TR[i]),ratings:d3.sum(s,i=>RC[i])}});CARDS.wc.rows=()=>D.words.flatMap(b=>b.w.map(([t,n,s])=>({band:b.band,word:t,descriptions:n,score:s})));
+ const v=idx.filter(i=>RC[i]>=1000);const bins=d3.bin().value(i=>TR[i]/RC[i]*100).domain([0,15]).thresholds(d3.range(0,15,1))(v.filter(i=>TR[i]/RC[i]*100<15)).filter(b=>b.length>=10);
+ CARDS.trs.rows=()=>bins.map(b=>({rate_from:b.x0,rate_to:b.x1,works:b.length,mean_rating:+d3.mean(b,i=>AV[i]).toFixed(3)}));
+ regDraw('trs',()=>{if(!bins.length)return emptyFig('trs','Too few works with 1,000+ ratings in view.');const o=svgIn('trs');if(!o)return;const{s,W,H}=o,m={l:44,r:12,t:16,b:30};const x=d3.scaleLinear([0,15],[m.l,W-m.r]),y=d3.scaleLinear().domain(d3.extent(bins,b=>d3.mean(b,i=>AV[i]))).nice().range([H-m.b,m.t]);axes(s,x,y,W,H,m,{xl:'text reviews per 100 ratings',yl:'mean rating'});
+  const pts=bins.map(b=>({x:(b.x0+b.x1)/2,y:d3.mean(b,i=>AV[i]),n:b.length}));const r=d3.scaleSqrt([0,d3.max(pts,p=>p.n)],[3,14]);s.append('path').datum(pts).attr('d',d3.line(p=>x(p.x),p=>y(p.y))).attr('fill','none').attr('stroke','var(--g2)').attr('stroke-width',2);
+  s.append('g').selectAll('circle').data(pts).join('circle').attr('cx',p=>x(p.x)).attr('cy',p=>y(p.y)).attr('r',p=>r(p.n)).attr('fill','var(--g2)').attr('stroke','var(--bg)').attr('stroke-width',2).on('mousemove',(e,p)=>showTip(e,`<b>${(p.x-.5).toFixed(0)} to ${(p.x+.5).toFixed(0)}</b> per 100 ratings<br>${f0(p.n)} works · mean ${p.y.toFixed(2)} ★`)).on('mouseleave',hideTip)})};
+
+/* Book detail */
+R.book=()=>{const i=bookSel;if(i<0)return nores();const st=starRows([i]);const sims=SIM[i];const desc=DESC?DESC[i]:null;const g=PG[i];
+ const gtags=D.genreTags.flatMap((t,k)=>G[i]&(1<<k)?[GS[k]]:[]);
+ return `<div class="ph"><div class="pick"><button class="btn" id="bkBack">← Back</button><button class="btn" data-act="cmp" data-k="book" data-v="${i}">Add to compare</button><button class="btn" data-act="like" data-v="${i}">${liked.includes(i)?'Remove from':'Add to'} liked books</button><button class="btn" data-act="net" data-v="${i}">Show in network</button><button class="btn" data-act="author" data-v="${A[i]}">Author profile</button></div></div>
+ <div class="bookhead"><div>${cover(i)}<p class="note">Cover generated from genre and title; the file's cover links are hosted elsewhere and can't load here.</p></div><div><h2 style="font-size:clamp(28px,4vw,44px)">${esc(T[i])}</h2><p style="margin:6px 0 0;font-size:17px">by <a href="#" data-act="author" data-v="${A[i]}">${esc(AUTH[A[i]])}</a> · ${Y[i]??'year unknown'} · ${P[i]?f0(P[i])+' pages':'pages unknown'}</p>
+ <div class="chips" style="margin-top:10px">${d3.range(10).filter(k=>G[i]&(1<<k)).map(k=>`<button class="chip" data-act="genre" data-v="${k}"><i style="background:${gc(k)}"></i>${GS[k]}</button>`).join('')}</div>
+ <div class="meta"><div><b>${AV[i].toFixed(2)} ★</b><span>from ${f0(RC[i])} ratings</span></div><div><b>${pct(pctl[i])}</b><span>percentile in ${esc(GS[g].toLowerCase())}</span></div><div><b>${bayes(i).toFixed(3)}</b><span>Bayesian score</span></div><div><b>${pct(POL[i])}</b><span>polarisation</span></div><div><b>${zsc[i]>0?'+':''}${zsc[i].toFixed(1)}</b><span>z within genre${Math.abs(zsc[i])>=2?' · unusual':''}</span></div><div><b>${pct1(TR[i]/RC[i])}</b><span>text-review rate</span></div></div>
+ <p style="max-width:70ch">${desc==null?'<span class="skel" style="display:block;height:60px"></span>':desc?esc(desc)+(desc.length>=280?'…':''):'<span class="note">No description in the file.</span>'}</p>
+ <p class="note">Work ID ${D.books.id[i]}${D.books.isbn[i]?' · ISBN '+esc(D.books.isbn[i]):''}</p></div></div>
+ <div style="height:16px"></div><div class="grid">${card('bh','Rating histogram','',`<div class="rows">${st.map(d=>`<div class="row"><span class="nm">${d.k+1} star</span><span class="track"><span class="bar" style="width:${d.p/d3.max(st,x=>x.p)*100}%;background:var(--st${d.k+1})"></span></span><span class="val">${pct(d.p)} · ${fk(d.v)}</span></div>`).join('')}</div>`,{csv:1})}
+ ${card('bg',`Where it sits in ${esc(GS[g].toLowerCase())}`,`Distribution of the ${f0(gStats[g].n)} ${esc(GS[g].toLowerCase())} works; the marker is this book.`,fig('bg','short'),{png:1})}
+ ${card('bs','Similar books in this file',sims.length?`${sims.length} of its similar-books links are in the file.`:'',sims.length?`<div class="blist">${sims.slice(0,12).map(bk).join('')}</div>`:'<div class="empty">None of this book\'s similar-books links point to works in this file.</div>',{span:1})}</div>`};
+AFTER.book=()=>{const i=bookSel;$('#bkBack').onclick=back;CARDS.bh.rows=()=>starRows([i]).map(d=>({stars:d.k+1,ratings:d.v,share:+d.p.toFixed(4)}));
+ regDraw('bg',()=>{const o=svgIn('bg');if(!o)return;const{s,W,H}=o,m={l:44,r:12,t:16,b:28};const v=gStats[PG[i]].sorted;const bins=d3.bin().domain([2.5,5]).thresholds(d3.range(2.5,5,.05))(v.map(x=>Math.max(2.5,x)));const x=d3.scaleLinear([2.5,5],[m.l,W-m.r]),y=d3.scaleLinear([0,d3.max(bins,b=>b.length)],[H-m.b,m.t]).nice();axes(s,x,y,W,H,m,{yt:3,xl:'avg rating'});
+  s.append('g').selectAll('rect').data(bins).join('rect').attr('x',b=>x(b.x0)+1).attr('width',b=>Math.max(1,x(b.x1)-x(b.x0)-2)).attr('y',b=>y(b.length)).attr('height',b=>y(0)-y(b.length)).attr('rx',2).attr('fill',b=>AV[i]>=b.x0&&AV[i]<b.x1?'var(--acc)':gc(PG[i])).attr('opacity',b=>AV[i]>=b.x0&&AV[i]<b.x1?1:.5);
+  s.append('text').attr('class','lbl').attr('x',x(AV[i])).attr('y',m.t+2).attr('text-anchor',x(AV[i])>W*.7?'end':'middle').text(`This book: ${AV[i].toFixed(2)}`)})};
+
+/* Recommender */
+R.next=()=>{const rec=recommend();return head('Find my next book','Pick three books you liked. Suggestions are scored from shared similarity links (direct and second step), genre overlap and a quality prior, then limited to works that pass the current filters.')+
+ `<div class="grid">${card('likes','Books you liked','Type to search titles. Your picks are remembered in this browser.',`<div class="sug"><input id="likeIn" placeholder="Search a title…" autocomplete="off" style="width:100%;height:44px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--bg);font-size:16px"><ul id="likeSug"></ul></div><div class="blist">${liked.map(i=>`<div style="display:grid;gap:4px">${bk(i)}<button class="btn sm" data-act="like" data-v="${i}">Remove</button></div>`).join('')||'<div class="empty">Add up to three books.</div>'}</div>`)}
+ ${card('recs','Your ranked suggestions',rec.length?'Each suggestion says why it was picked.':'',rec.length?`<div class="scroll"><table><thead><tr><th class="n">#</th><th>Suggestion</th><th>Why</th><th class="n">Match</th></tr></thead><tbody>${rec.map((r,k)=>`<tr class="click" data-act="book" data-v="${r.i}"><td class="n">${k+1}</td><td><b>${esc(T[r.i])}</b><br><span class="note">${esc(AUTH[A[r.i]])} · ${AV[r.i].toFixed(2)} ★ · ${fk(RC[r.i])}</span></td><td class="note">${esc(r.why)}</td><td class="n">${Math.round(r.s*10)/10}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Add at least one liked book, or loosen the filters.</div>',{csv:1})}</div>`};
+function recommend(){if(!liked.length)return[];const sc=new Map(),why=new Map(),ok=new Set(idx),L=new Set(liked);const add=(j,v,w)=>{if(L.has(j)||!ok.has(j))return;sc.set(j,(sc.get(j)||0)+v);if(w&&!why.has(j))why.set(j,w)};
+ for(const l of liked){for(const j of SIM[l]){add(j,3,`Readers link it to ${T[l]}`);for(const k of SIM[j].slice(0,10))add(k,1,`Two steps from ${T[l]}`)}}
+ const gm=liked.reduce((m,l)=>m|G[l],0)&~1;const la=new Set(liked.map(l=>A[l]));
+ for(const[j,v]of sc){let o=0,u=0;for(let g=1;g<10;g++){const a=!!(G[j]&(1<<g)),b=!!(gm&(1<<g));if(a&&b)o++;if(a||b)u++}sc.set(j,v+2*(u?o/u:0)+(la.has(A[j])?1:0)+4*(bayes(j)-Cmean))}
+ if(sc.size<12){for(const j of idx){if(L.has(j)||sc.has(j))continue;if((G[j]&gm)===gm&&gm){sc.set(j,1+4*(bayes(j)-Cmean));why.set(j,'Same genre mix, highly rated')}}}
+ return[...sc].sort((a,b)=>b[1]-a[1]).slice(0,15).map(([i,s])=>({i,s,why:why.get(i)||'Genre and quality match'}))}
+function toggleLike(i){const k=liked.indexOf(i);if(k>=0)liked.splice(k,1);else{liked.push(i);if(liked.length>3)liked.shift()}save();render()}
+AFTER.next=()=>{CARDS.recs.rows=()=>recommend().map(r=>({...rowOf(r.i),why:r.why,score:+r.s.toFixed(2)}));suggest($('#likeIn'),$('#likeSug'),i=>{toggleLike(i)})};
+function searchBooks(q,k=8){q=q.toLowerCase().trim();if(q.length<2)return[];const out=[];for(let i=0;i<N;i++)if(T[i].toLowerCase().includes(q))out.push(i);return out.sort((a,b)=>RC[b]-RC[a]).slice(0,k)}
+function suggest(inp,ul,pick){inp.oninput=()=>{const r=searchBooks(inp.value);ul.innerHTML=r.map(i=>`<li data-i="${i}">${esc(T[i])} <span class="note">· ${esc(AUTH[A[i]])}</span></li>`).join('');ul.classList.toggle('on',r.length>0)};ul.onclick=e=>{const li=e.target.closest('li');if(li){ul.classList.remove('on');pick(+li.dataset.i)}};inp.onkeydown=e=>{if(e.key==='Enter'){const li=ul.querySelector('li');if(li)li.click()}}}
+
+/* Compare */
+function addCmp(k,v){if(cmp.some(c=>c.k===k&&c.v===v))return go('compare');cmp.push({k,v});if(cmp.length>4)cmp.shift();save();renderTray();flashTray()}
+function flashTray(){const t=$('#tray');t.animate&&t.animate([{transform:'scale(1.06)'},{transform:'none'}],{duration:250})}
+function cmpSet(c){if(c.k==='book')return[c.v];const o=[];for(let i=0;i<N;i++)if(c.k==='author'?A[i]===c.v:G[i]&(1<<c.v))o.push(i);return o}
+function cmpName(c){return c.k==='book'?T[c.v]:c.k==='author'?AUTH[c.v]:GN[c.v]}
+function renderTray(){const t=$('#tray');t.classList.toggle('on',cmp.length>0&&page!=='compare');t.innerHTML=`<b>Compare (${cmp.length}/4)</b>${cmp.map(c=>`<span class="fchip">${esc(cmpName(c).slice(0,22))}</span>`).join('')}<button class="btn sm pri" data-act="go" data-v="compare">Open</button><button class="btn sm" id="trayClr">Clear</button>`;const b=$('#trayClr');if(b)b.onclick=()=>{cmp=[];save();renderTray();if(page==='compare')render()}}
+R.compare=()=>{if(!cmp.length){return head('Compare mode','Put 2 to 4 books, authors or genres side by side.')+`<div class="banner">Use “Add to compare” on a book page or author profile, or add a genre below.</div><div class="chips" style="margin-top:12px">${GS.map((g,k)=>`<button class="chip" data-act="cmp" data-k="genre" data-v="${k}"><i style="background:${gc(k)}"></i>${g}</button>`).join('')}</div>`}
+ const M=cmp.map(c=>{const s=cmpSet(c);const r=d3.sum(s,i=>RC[i]);return{c,s,m:{Works:s.length,Ratings:r,'Weighted avg':wavg(s),'Bayesian':(r*wavg(s)+bayesM*Cmean)/(r+bayesM),'5-star share':starRows(s)[0].p,'Polarisation':d3.sum(s,i=>S[0][i]+S[4][i])/r,'Text-review rate':d3.sum(s,i=>TR[i])/r,'Median pages':d3.median(s.filter(i=>P[i]!=null),i=>P[i]),'Median year':d3.median(s.filter(i=>Y[i]!=null),i=>Y[i])}}});
+ const keys=Object.keys(M[0].m);const best={Works:'max',Ratings:'max','Weighted avg':'max',Bayesian:'max','5-star share':'max','Text-review rate':'max'};const fm={Works:f0,Ratings:fk,'Weighted avg':v=>v.toFixed(2),Bayesian:v=>v.toFixed(3),'5-star share':pct,'Polarisation':pct,'Text-review rate':pct1,'Median pages':v=>v==null?'—':f0(v),'Median year':v=>v==null?'—':String(v)};
+ window.__cmpM=M;
+ return head(`Comparing ${M.map(x=>esc(cmpName(x.c))).join(', ')}`,'Bold marks the leader on each measure where higher is better. Compare uses the whole file, not the filters.',`<div class="pick">${GS.map((g,k)=>`<button class="chip" data-act="cmp" data-k="genre" data-v="${k}"><i style="background:${gc(k)}"></i>+ ${g}</button>`).join('')}</div>`)+
+ `<div class="cmpgrid">${M.map((x,k)=>`<div class="cmp"><div class="note">${x.c.k}</div><h3>${esc(cmpName(x.c))}</h3>${stackBar(starRows(x.s).slice().reverse())}<dl>${keys.map(key=>{const vals=M.map(y=>y.m[key]);const b=best[key]&&M.length>1&&x.m[key]===d3.max(vals);return `<dt>${key}</dt><dd class="${b?'best':''}">${fm[key](x.m[key])}</dd>`}).join('')}</dl><div class="pick" style="margin-top:10px"><button class="btn sm" data-rm="${k}">Remove</button>${x.c.k==='book'?`<button class="btn sm" data-act="book" data-v="${x.c.v}">Open</button>`:x.c.k==='author'?`<button class="btn sm" data-act="author" data-v="${x.c.v}">Open</button>`:''}</div></div>`).join('')}</div><div style="height:12px"></div>${starLegend}<div style="height:16px"></div>${card('cmpt','Compare table','',`<div></div>`,{csv:1})}`};
+AFTER.compare=()=>{$$('[data-rm]').forEach(b=>b.onclick=()=>{cmp.splice(+b.dataset.rm,1);save();render()});if(CARDS.cmpt)CARDS.cmpt.rows=()=>window.__cmpM.map(x=>({type:x.c.k,name:cmpName(x.c),...x.m}))};
+
+/* Data quality */
+R.quality=()=>{const fl=[['ISBN-10',1],['ISBN-13',2],['Description',4],['Real cover image',8],['Similar books inside this file',16]];const yr=Y.filter(v=>v==null).length,pg=P.filter(v=>v==null).length;
+ const rows=[{n:'Publication year',v:yr},{n:'Page count',v:pg}].concat(fl.map(([n,b])=>({n,v:Q.filter(q=>!(q&b)).length}))).map((d,k)=>({...d,k,c:'var(--st1)'})).sort((a,b)=>b.v-a.v);
+ const simAll=d3.sum(D.books.sim,s=>s.length);
+ const byG=d3.range(10).map(g=>{const s=[];for(let i=0;i<N;i++)if(PG[i]===g)s.push(i);return{g,n:s.length,isbn:s.filter(i=>!(Q[i]&1)).length/s.length,pages:s.filter(i=>P[i]==null).length/s.length,desc:s.filter(i=>!(Q[i]&4)).length/s.length,cover:s.filter(i=>!(Q[i]&8)).length/s.length,sim:s.filter(i=>!(Q[i]&16)).length/s.length}});window.__dq={rows,byG};
+ return head(`${pct(rows[0].v/N)} of works lack ${rows[0].n.toLowerCase()}, the field missing most often`,`Counts over the whole file of ${f0(N)} works. Year runs from ${d3.min(Y)} to ${d3.max(Y)}; ${f0(Y.filter(v=>v!=null&&v<1800).length)} works predate 1800, and some negative years mark ancient texts.`)+
+ `<div class="grid">${card('dq','Missing values by field','Share of all works without the field.',rowBars(rows,{max:N,fmt:v=>`${f0(v)} · ${pct1(v/N)}`}),{csv:1})}
+ ${card('dqg','Missing share by primary genre','Darker cells mean more gaps.',`<div class="scroll"><table><thead><tr><th>Genre</th><th class="n">Works</th><th class="n">No ISBN</th><th class="n">No pages</th><th class="n">No description</th><th class="n">No cover</th><th class="n">No similar</th></tr></thead><tbody>${byG.map(d=>`<tr><td>${esc(GS[d.g])}</td><td class="n">${f0(d.n)}</td>${['isbn','pages','desc','cover','sim'].map(k=>`<td class="n" style="background:color-mix(in srgb,var(--st1) ${Math.round(d[k]*80)}%,transparent)">${pct(d[k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`,{csv:1})}
+ ${card('dqn','Notes on consistency','',`<ul style="margin:0;padding-left:18px;display:grid;gap:6px"><li>Star counts always sum to ratings_count, and avg_rating matches the star-weighted mean to one decimal; this dashboard uses the exact star-weighted mean.</li><li>reviews_count is larger than ratings_count for ${pct(d3.mean(d3.range(N),i=>RV[i]>RC[i]?1:0))} of works, so it is treated as Goodreads' own review metric and not a subset of ratings.</li><li>${f0(simAll)} similar-book links point inside the file; the rest point to works not included.</li><li>Genre tags come in fixed bundles, merged here into ten groups.</li><li>The reviews table described in the data dictionary is not in the upload.</li></ul>`,{span:1})}</div>`};
+AFTER.quality=()=>{CARDS.dq.rows=()=>window.__dq.rows.map(d=>({field:d.n,missing:d.v,share:+(d.v/N).toFixed(4)}));CARDS.dqg.rows=()=>window.__dq.byG.map(d=>({genre:GN[d.g],works:d.n,no_isbn:+d.isbn.toFixed(4),no_pages:+d.pages.toFixed(4),no_description:+d.desc.toFixed(4),no_cover:+d.cover.toFixed(4),no_similar:+d.sim.toFixed(4)}))};
+
+/* About */
+R.about=()=>head('About this data','Source: goodreads_works.csv and goodreads_data_dictionary.csv from the project files. Every number is computed in your browser from the file; nothing is sampled or invented.')+
+ `<div class="card"><dl class="about">
+ <dt>Average rating</dt><dd>Star-weighted mean of the 1 to 5 star counts. Group averages labelled "weighted" weight each work by its ratings; others are plain means of work averages.</dd>
+ <dt>Primary genre</dt><dd>The first specific genre group in a work's tag list (fiction is skipped). Tags are merged into ten groups because they always appear in bundles.</dd>
+ <dt>Polarisation</dt><dd>(1-star + 5-star ratings) ÷ all ratings.</dd>
+ <dt>Text-review rate</dt><dd>text_reviews_count ÷ ratings.</dd>
+ <dt>Bayesian score</dt><dd>(n × avg + m × C) ÷ (n + m): n ratings, C the mean of all work averages (${Cmean.toFixed(3)}), m the prior weight set by the slider on the Ratings page (now ${f0(bayesM)}).</dd>
+ <dt>Genre percentile</dt><dd>Share of works in the same primary genre with an average at or below this work's.</dd>
+ <dt>Anomaly z</dt><dd>(work average − primary-genre mean) ÷ primary-genre standard deviation. Spotlight shows works with 5,000+ ratings.</dd>
+ <dt>Quadrants</dt><dd>Split at the medians of ratings count and average rating among works in view. Hidden gems: above-median rating, below-median count.</dd>
+ <dt>Consistency</dt><dd>Standard deviation of an author's work averages, for authors with 3+ works.</dd>
+ <dt>Sweet spot</dt><dd>The 100-page window (stepped by 25) with the highest mean rating, among windows holding 150+ works in view.</dd>
+ <dt>Recommender score</dt><dd>3 per direct similar-books link to a liked book, 1 per second-step link, plus 2 × genre overlap (Jaccard), 1 for the same author, and 4 × (Bayesian score − C).</dd>
+ <dt>Description words</dt><dd>Words of 3+ letters in each work's description, stop-words removed, ranked by log-odds of appearing in one rating band against the others, times √count.</dd>
+ <dt>Year filter</dt><dd>At 1900 the lower bound is open, so earlier works are included; any active year or page filter drops works missing that field.</dd>
+ <dt>Covers</dt><dd>The file's cover URLs are on another site that this page cannot load, so each book gets a generated cover in its genre colour.</dd>
+ <dt>Sharing a view</dt><dd>The page, the selected book or author and every filter are kept in the link. "Share view" copies it.</dd>
+ <dt>Keys</dt><dd>Ctrl K or ⌘K opens search. Esc closes it and stops presentation mode.</dd></dl></div>`;
+
+/* Palette */
+let palSel=0,palItems=[];
+function openPal(){$('#pal').classList.add('on');const i=$('#palIn');i.value='';palRender('');setTimeout(()=>i.focus(),10)}
+function closePal(){$('#pal').classList.remove('on')}
+function palRender(q){const ql=q.toLowerCase().trim();const it=[];
+ for(const[k,l]of PAGES)if(!ql||l.toLowerCase().includes(ql))it.push({t:l,s:'page',run:()=>go(k)});
+ if(ql.length>=2){GN.forEach((g,k)=>{if(g.toLowerCase().includes(ql))it.push({t:g,s:'genre filter',run:()=>setF({g:F.g|(1<<k)})})});
+  const au=[];for(let a=0;a<AUTH.length&&au.length<40;a++)if(AUTH[a].toLowerCase().includes(ql))au.push(a);const ar=new Map();for(let i=0;i<N;i++)if(au.includes(A[i]))ar.set(A[i],(ar.get(A[i])||0)+RC[i]);au.sort((a,b)=>ar.get(b)-ar.get(a)).slice(0,5).forEach(a=>it.push({t:AUTH[a],s:'author',run:()=>{authSel=a;go('authors')}}));
+  searchBooks(ql,8).forEach(i=>it.push({t:T[i],s:AUTH[A[i]]+' · book',run:()=>openBook(i)}))}
+ palItems=it.slice(0,18);palSel=0;$('#palList').innerHTML=palItems.map((x,k)=>`<li role="option" data-k="${k}" aria-selected="${k===0}"><span>${esc(x.t)}</span><small>${esc(x.s)}</small></li>`).join('')||'<li>No matches</li>'}
+$('#palIn').oninput=e=>palRender(e.target.value);
+$('#palIn').onkeydown=e=>{if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();palSel=(palSel+(e.key==='ArrowDown'?1:-1)+palItems.length)%palItems.length;$$('#palList li').forEach((l,k)=>l.setAttribute('aria-selected',k===palSel));$$('#palList li')[palSel]?.scrollIntoView({block:'nearest'})}else if(e.key==='Enter'&&palItems[palSel]){closePal();palItems[palSel].run()}};
+$('#palList').onclick=e=>{const li=e.target.closest('li[data-k]');if(li){closePal();palItems[+li.dataset.k].run()}};
+$('#pal').onclick=e=>{if(e.target.id==='pal')closePal()};
+
+/* Presentation */
+let presentT=null,presentK=0;const TOUR=['overview','ratings','genres','authors','network','time','signals','next','quality'];
+function togglePresent(){if(presentT){clearInterval(presentT);presentT=null;$('#presentBar').classList.remove('on');$('#bPresent').textContent='Present';return}presentK=0;$('#bPresent').textContent='Stop';$('#presentBar').classList.add('on');const step=()=>{authSel=-1;const p=TOUR[presentK%TOUR.length];presentK++;page=p;go(p,false);$('#presentTxt').textContent=`Presenting ${PAGES.find(x=>x[0]===p)[1]} · ${((presentK-1)%TOUR.length)+1} of ${TOUR.length}`};step();presentT=setInterval(step,9000)}
+function stopPresentIfManual(push){if(push&&presentT)togglePresent()}
+
+/* Export */
+function toCSV(rows){if(!rows.length)return'';const k=Object.keys(rows[0]);const q=v=>v==null?'':/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':String(v);return[k.join(',')].concat(rows.map(r=>k.map(x=>q(r[x])).join(','))).join('\n')}
+async function deliver(name,data,btn){if(downloads){try{await downloads.save({filename:name,data});flash(btn,'Saved');return}catch(e){if(e&&e.code==='declined')return flash(btn,'Cancelled')}}
+ if(typeof data==='string'){try{await navigator.clipboard.writeText(data);flash(btn,'Copied')}catch(e){flash(btn,'Unavailable')}}else flash(btn,'Unavailable here')}
+function exportCSV(id){const c=CARDS[id];const btn=document.querySelector(`[data-act=csv][data-v="${id}"]`);if(!c||!c.rows)return flash(btn,'No data');deliver(`goodreads-${id}.csv`,toCSV(c.rows()),btn)}
+async function exportPNG(id){const btn=document.querySelector(`[data-act=png][data-v="${id}"]`);const el=$('#f-'+id);if(!el)return;const bg=resolved('--bg');let canvas;
+ const cv=el.querySelector('canvas');if(cv){canvas=document.createElement('canvas');canvas.width=cv.width;canvas.height=cv.height;const c=canvas.getContext('2d');c.fillStyle=bg;c.fillRect(0,0,canvas.width,canvas.height);c.drawImage(cv,0,0)}
+ else{const sv=el.querySelector('svg');if(!sv)return;const W=sv.clientWidth,H=sv.clientHeight;const cl=sv.cloneNode(true);const o=sv.querySelectorAll('*'),n=cl.querySelectorAll('*');o.forEach((e,k)=>{const cs=getComputedStyle(e);n[k].setAttribute('style',`fill:${cs.fill};stroke:${cs.stroke};stroke-width:${cs.strokeWidth};opacity:${cs.opacity};fill-opacity:${cs.fillOpacity};font:${cs.font};paint-order:${cs.paintOrder};stroke-dasharray:${cs.strokeDasharray}`)});cl.setAttribute('xmlns','http://www.w3.org/2000/svg');cl.setAttribute('width',W);cl.setAttribute('height',H);cl.insertAdjacentHTML('afterbegin',`<rect width="${W}" height="${H}" fill="${bg}"/>`);
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(cl)],{type:'image/svg+xml'}));const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});canvas=document.createElement('canvas');canvas.width=W*2;canvas.height=H*2;const c=canvas.getContext('2d');c.scale(2,2);c.drawImage(img,0,0);URL.revokeObjectURL(url)}
+ const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));deliver(`goodreads-${id}.png`,blob,btn)}
+
+boot().catch(e=>{$('#loadmsg').textContent='Could not load the data: '+e.message});
+}
+</script>
+</body>
+</html>
